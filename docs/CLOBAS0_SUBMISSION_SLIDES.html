@@ -14,7 +14,7 @@
     h1, h2 { margin: 0 0 .6em; line-height: 1.18; letter-spacing: -.04em; }
     h1 { font-size: clamp(2.6rem, 7.3vw, 6rem); max-width: 16ch; }
     h2 { font-size: clamp(1.8rem, 4.6vw, 3.7rem); }
-    p, li { max-width: 56ch; font-size: clamp(1.05rem, 2.05vw, 1.7rem); line-height: 1.5; }
+    p, li { max-width: 66ch; font-size: clamp(1.05rem, 1.85vw, 1.55rem); line-height: 1.5; }
     p { margin: 0 0 .85em; }
     ol { margin: 0; padding-inline-start: 1.4em; }
     li + li { margin-top: .62em; }
@@ -22,6 +22,13 @@
     .subtitle { color: #d6e6ff; }
     .metric { font-weight: 800; color: #2454aa; }
     .note { font-size: clamp(.9rem, 1.55vw, 1.25rem); color: #455a79; }
+    .details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; max-width: 72rem; margin: 0 0 1rem; }
+    .details > div { padding: clamp(1rem, 2.1vw, 1.5rem); background: #fff; border: 1px solid #c7d5eb; border-radius: .75rem; }
+    .details dt { margin-bottom: .4rem; font-size: clamp(1.1rem, 1.9vw, 1.5rem); font-weight: 750; }
+    .details dd { margin: 0; font-size: clamp(1rem, 1.65vw, 1.3rem); line-height: 1.55; }
+    table { width: 100%; max-width: 58rem; table-layout: fixed; border-collapse: collapse; margin: 0 0 1rem; font-size: clamp(.93rem, 1.7vw, 1.35rem); line-height: 1.45; }
+    th, td { padding: .65em .55em; border-bottom: 1px solid #c7d5eb; text-align: left; vertical-align: top; }
+    thead th { background: #e4edfc; }
     @media print {
       @page { size: landscape; margin: 0; }
       section { min-height: 100vh; break-after: page; print-color-adjust: exact; }
@@ -46,10 +53,11 @@
       <h2 id="demo">예시 답장으로 바로 확인</h2>
       <ol>
         <li><strong>예시 데이터로 체험하기</strong>를 누르면 답장 6명분이 입력됩니다.</li>
-        <li><strong>가능한 시간 찾기</strong>를 누르면 첫 카드에서 목요일 19:00~21:00, 6명 중 6명 가능과 원문 근거를 확인할 수 있습니다.</li>
-        <li><strong>공지 문구 복사</strong>를 누르면 복사 표시와 단톡에 붙여넣을 문구가 나옵니다.</li>
+        <li><strong>가능한 시간 찾기</strong>를 누르면 추천 카드 3개가 나타납니다. 첫 카드에는 목요일 19:00~21:00, 6명 중 6명 가능과 사람별 원문 근거가 보입니다.</li>
+        <li>첫 카드의 <strong>공지 문구 복사</strong>를 누르면 <strong>복사됨</strong>과 함께 회의 이름, 시간·길이, 서비스 링크가 들어간 문구가 나옵니다.</li>
       </ol>
       <p class="note">브라우저에서 계정, 설치, 개인 API 키 없이 체험할 수 있습니다.</p>
+      <p class="note">12월 5일 배포 Edge E2E 8/8 통과. 데스크톱 콘솔·HTTP 오류 0건, 390px 모바일 가로 넘침 0px. 첫 공지 복사 버튼은 인터랙티브 요소 28개 중 15번째였습니다.</p>
     </section>
     <section aria-labelledby="interviews">
       <h2 id="interviews">조장 3명이 겪은 일정 조율</h2>
@@ -57,19 +65,57 @@
       <p>구두로 확인한 시간을 한눈에 보기 어려웠고, 7명의 불가 시간을 한 명씩 대조하거나 4명의 가능 시간을 달력과 비교하는 일이 번거로웠다고 답했습니다.</p>
       <p class="note">별도 예시 체험에서 4명은 약 3초 이내라고 응답했습니다. 추천 표시와 복사 완료의 확인 범위가 달라 사용 전후 절감 시간을 계산하지 않았습니다.</p>
     </section>
-    <section aria-labelledby="review">
-      <h2 id="review">늦게 온 답장도 화면에서 반영</h2>
-      <p>Gemini가 답장을 해석하고 계산 엔진이 회의 시간을 추천합니다. 원문 줄 번호를 보고 사람별 해석을 고칠 수 있습니다.</p>
-      <p>동아리 총무 과제에서는 미응답자 1명의 시간을 추가하자 참석 가능 인원이 <span class="metric">6/7명 → 7/7명</span>으로 바뀌었습니다. 수정 과정에서 파싱 API를 추가로 호출하지 않았습니다.</p>
-      <p class="note">가상 인터뷰에서 만든 과제를 실제 배포 사이트의 375px 화면에서 Edge 자동화로 재현했습니다.</p>
+    <section aria-labelledby="calculation">
+      <h2 id="calculation">답장은 Gemini가 읽고, 시간은 코드가 계산합니다</h2>
+      <dl class="details">
+        <div><dt>답장 해석과 서버 검증</dt><dd>Gemini가 이름별 가능·불가·조건부 시간과 원문 줄 번호를 뽑습니다. 서버는 시간 순서와 날짜, 실제 입력에 있는 줄 번호를 검사합니다.</dd></div>
+        <div><dt>겹치는 시간 계산</dt><dd>코드가 시간을 30분 단위로 비교하고, 확정 가능 인원이 많은 후보부터 보여줍니다. 확정과 조건부 인원은 카드에 따로 표시합니다.</dd></div>
+        <div><dt>회의 조건 바꾸기</dt><dd>회의 길이 30분~2시간과 최소 참석 인원을 바꾸면 이미 해석한 답장으로 다시 계산합니다. 후보가 없을 때는 <strong>조건 완화</strong>로 최소 인원을 한 명 낮출 수 있습니다.</dd></div>
+      </dl>
+      <p class="note">가능 구간이 19:00~21:00일 때 길이를 1시간으로 두면 19:00~20:00을 추천합니다. 그 구간에서는 20:00까지 시작을 늦출 수 있습니다.</p>
     </section>
-    <section aria-labelledby="evidence">
-      <h2 id="evidence">가상 과제 3건을 배포 사이트에서 검증</h2>
-      <p>팀플과 스터디의 6인 과제에서 정답인 60분 구간을 추천했고, 동아리 과제에서는 미응답자 확인과 수정 후 재계산을 확인했습니다.</p>
-      <p>6인 과제 두 건에서 개별 시각 재입력은 각각 <span class="metric">표 12칸 · 서비스 0칸</span>이었습니다. 서비스에서는 답장 전체를 한 번 붙여넣었습니다.</p>
-      <p class="note">같은 유형의 6인 과제를 조장 3명의 자기보고 빈도로 반복한다면, 조장 1인당 주 1~1.5회 × 회당 12칸 = <span class="metric">주 12~18칸</span>의 시각 재입력을 줄이는 것으로 추정합니다.</p>
-      <p>첫 추천까지 각각 <span class="metric">3.1초</span>가 걸렸습니다. 동일한 고정 사례 24건의 1순위 날짜·시작 시각·확정 가능 인원은 서비스 <span class="metric">24/24</span>, Gemini 직접 질문 <span class="metric">62/72</span>회 일치했습니다.</p>
-      <p class="note">12월 5일 Cloud Run 배포 검증. 서비스 사례당 1회, Gemini 직접 질문 사례당 3회. 서비스 API 평균 응답 3.3초는 위의 브라우저 예시 시간과 별개입니다.</p>
+    <section aria-labelledby="review">
+      <h2 id="review">원문을 대조하고 한 사람의 시간만 고칩니다</h2>
+      <p>카드의 <strong>[L002]</strong> 같은 줄 번호로 답장을 찾습니다. 조건부·미응답·상충은 따로 표시해 전원 참석으로 읽힐 위험을 줄입니다. 명단을 입력하면 아직 답장하지 않은 사람을 확인할 수 있습니다.</p>
+      <dl class="details">
+        <div><dt>확답을 불가로 수정</dt><dd>기본 예시에서 민지의 목요일 시간을 불가로 바꾸자 확정 가능 인원 표시가 <span class="metric">6/6명 → 5/6명</span>으로 바뀌었습니다.</dd></div>
+        <div><dt>미응답자의 가능 시간 추가</dt><dd>7인 가상 과제에서 뒤늦게 받은 시간을 입력하자 <span class="metric">6/7명 → 7/7명</span>으로 바뀌었습니다.</dd></div>
+      </dl>
+      <p class="note">375px 배포 브라우저 검증. 두 과제 모두 수정 후 파싱 API를 추가 호출하지 않았습니다. 확인이 필요한 사람에게는 리마인드 문구를 복사할 수 있습니다.</p>
+    </section>
+    <section aria-labelledby="comparison">
+      <h2 id="comparison">같은 답장 24건으로 첫 추천을 비교했습니다</h2>
+      <table aria-label="같은 단톡 사례 24건의 정확도 비교">
+        <thead><tr><th scope="col">비교 방식</th><th scope="col">실행 횟수</th><th scope="col">정답</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">배포 서비스</th><td>사례당 1회</td><td class="metric">24/24 (100%)</td></tr>
+          <tr><th scope="row">Gemini 직접 질문</th><td>사례당 3회</td><td class="metric">62/72 (86.1%)</td></tr>
+        </tbody>
+      </table>
+      <p>직접 질문의 오답 10회 중 9회는 조건부·모호한 답장이나 미응답을 확정 참석으로 집계한 경우였습니다. 한 스터디 예시에서는 확정 가능 3명을 5명으로 셌습니다.</p>
+      <p class="note">양쪽에 같은 기준일과 ‘다음 주’ 정보를 주고 첫 추천의 날짜·시작 시각·확정 가능 인원이 모두 일치하는지 채점했습니다. 직접 질문에는 확정·조건부 분리를 별도로 요청하지 않았습니다. 서비스 API 평균 3.3초는 응답 시간입니다.</p>
+    </section>
+    <section aria-labelledby="effort">
+      <h2 id="effort">개별 시각을 다시 입력하는 작업이 줄었습니다</h2>
+      <table aria-label="같은 6인 과제 두 건의 개별 시각 입력 작업량">
+        <thead><tr><th scope="col">비교 방식</th><th scope="col">개별 시작·종료 시각 입력</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">비교용 표에 옮겨 적기</th><td class="metric">과제당 12칸</td></tr>
+          <tr><th scope="row">서비스에 답장 붙여넣기</th><td class="metric">과제당 0칸</td></tr>
+        </tbody>
+      </table>
+      <p>조장 3명의 자기보고 빈도인 주 1~1.5회로 같은 유형의 6인 과제를 반복한다면, 조장 한 사람은 회당 12칸씩 <span class="metric">주 12~18칸</span>의 재입력을 줄이는 것으로 추정합니다.</p>
+      <p class="note">두 과제 모두 동일한 답장 묶음을 두 방식에 각각 한 번 입력했습니다. 배포 서비스에서 분석 버튼을 누르기 직전부터 첫 추천까지는 두 건 모두 3.1초였습니다. 사람의 전체 작업 시간 절감량은 측정하지 않았습니다.</p>
+    </section>
+    <section aria-labelledby="adoption">
+      <h2 id="adoption">원래 단톡에서 첫 사용자에게 닿습니다</h2>
+      <p>첫 사용 대상은 이미 답장을 모아 둔 <strong>대학생 팀플 조장·스터디 운영진·동아리 회의 진행자</strong>입니다. 참석자마다 새 투표나 시간표에 다시 입력할 필요 없이 모인 답장으로 시작합니다.</p>
+      <ol>
+        <li>일정 담당자 한 사람이 받은 답장을 붙여넣어 회의 시간을 정합니다.</li>
+        <li>서비스 링크가 포함된 확정 공지를 원래 단톡에 올립니다.</li>
+        <li>팀원이 링크에서 예시를 열어 보고, 자기 모임의 일정 조율에도 쓸 수 있습니다.</li>
+      </ol>
+      <p class="note">공지가 전달되는 경로를 설명한 내용입니다. 실제 공유 인원과 전환율은 아직 집계하지 않았습니다.</p>
     </section>
   </main>
 </body>
