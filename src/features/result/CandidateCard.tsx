@@ -79,16 +79,16 @@ export default function CandidateCard({
 
       <div className={styles.statusGroups}>
         {candidate.availableNames.length > 0 ? (
-          <Badge tone="ok">확정 가능: {candidate.availableNames.join(", ")}</Badge>
+          <Badge tone="ok" className={styles.statusPill}>확정 가능: {candidate.availableNames.join(", ")}</Badge>
         ) : null}
         {candidate.conditionalNames.length > 0 ? (
-          <Badge tone="warn">조건부: {candidate.conditionalNames.join(", ")}</Badge>
+          <Badge tone="warn" className={styles.statusPill}>조건부: {candidate.conditionalNames.join(", ")}</Badge>
         ) : null}
         {candidate.unavailableNames.length > 0 ? (
-          <Badge tone="bad">불가: {candidate.unavailableNames.join(", ")}</Badge>
+          <Badge tone="bad" className={styles.statusPill}>불가: {candidate.unavailableNames.join(", ")}</Badge>
         ) : null}
         {candidate.unknownNames.length > 0 ? (
-          <Badge tone="neutral">확인 필요(미응답·근거 부족·상충): {candidate.unknownNames.join(", ")}</Badge>
+          <Badge tone="neutral" className={styles.statusPill}>확인 필요(미응답·근거 부족·상충): {candidate.unknownNames.join(", ")}</Badge>
         ) : null}
       </div>
 
@@ -125,7 +125,7 @@ export default function CandidateCard({
         })}
       </ul>
 
-      <div className="row">
+      <div className={`row ${styles.copyAction}`}>
         <CopyButton
           text={announcementText}
           label="공지 문구 복사"
@@ -136,12 +136,12 @@ export default function CandidateCard({
 
       {copyStatus !== "idle" ? (
         <div role="status" className={styles.copyResult}>
-          <Badge tone="ok">
+          <Badge tone="ok" className={styles.statusPill}>
             {copyStatus === "done"
               ? "복사됨"
               : "복사됨 — 자동 복사가 제한된 환경이라 아래 공지 문구를 직접 복사하세요"}
           </Badge>
-          <pre className="announce">{announcementText}</pre>
+          <pre className={`announce ${styles.announcePreview}`}>{announcementText}</pre>
         </div>
       ) : null}
     </article>

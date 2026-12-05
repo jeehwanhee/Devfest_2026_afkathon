@@ -97,7 +97,24 @@ export default function UnresolvedPanel({
           <p className={styles.unresolvedTitle}>
             <Badge tone="neutral">답장 없음 {noReply.length}명</Badge>
           </p>
-          <p style={{ margin: 0 }}>{noReply.join(", ")}</p>
+          <ul className={styles.unresolvedList}>
+            {noReply.map((name) => (
+              <li key={name} className={styles.unresolvedItem}>
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <span>
+                    <strong>{name}</strong> — 아직 답장이 없어 후보 계산에서 제외됨
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.smallButton}
+                    onClick={() => onStartEdit(name)}
+                  >
+                    {name} 해석 수정
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 
@@ -149,10 +166,19 @@ export default function UnresolvedPanel({
               const resolved = person ? resolveEvidenceLines(person.evidenceLines, lines) : [];
               return (
                 <li key={name} className={styles.unresolvedItem}>
-                  <span>
-                    <strong>{name}</strong>
-                    {person?.summary ? ` — ${person.summary}` : ""}
-                  </span>
+                  <div className="row" style={{ justifyContent: "space-between" }}>
+                    <span>
+                      <strong>{name}</strong>
+                      {person?.summary ? ` — ${person.summary}` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.smallButton}
+                      onClick={() => onStartEdit(name)}
+                    >
+                      {name} 해석 수정
+                    </button>
+                  </div>
                   {resolved.map((ev) => (
                     <span key={ev.lineNumber} className={styles.evidenceQuote}>
                       <span className={styles.lineTag}>[{ev.tag}]</span>{" "}
@@ -166,7 +192,7 @@ export default function UnresolvedPanel({
         </div>
       ) : null}
 
-      <div className="row" style={{ marginTop: 10 }}>
+      <div className={`row ${styles.copyAction}`} style={{ marginTop: 10 }}>
         <CopyButton
           text={remindText}
           label="확인 리마인드 복사"
@@ -176,12 +202,12 @@ export default function UnresolvedPanel({
 
       {copyStatus !== "idle" ? (
         <div role="status" className={styles.copyResult}>
-          <Badge tone="ok">
+          <Badge tone="ok" className={styles.statusPill}>
             {copyStatus === "done"
               ? "복사됨"
               : "복사됨 — 자동 복사가 제한된 환경이라 아래 리마인드 문구를 직접 복사하세요"}
           </Badge>
-          <pre className="announce">{remindText}</pre>
+          <pre className={`announce ${styles.announcePreview}`}>{remindText}</pre>
         </div>
       ) : null}
     </section>

@@ -81,10 +81,13 @@ export default function ResultView({ parse, result, onEditPerson }: ResultViewPr
         {parse.source === "fallback" ? (
           <Badge tone="warn">예시 결과 (AI 응답 대신 사전 검증된 해석을 표시 중)</Badge>
         ) : (
-          <Badge tone="ok">AI 해석 + 코드 교집합 계산 완료</Badge>
+          <Badge tone="ok">AI 해석 + 코드 계산</Badge>
         )}
         <span className="muted">기준일 {parse.baseDate} · {parse.people.length}명 분석</span>
       </div>
+      <p className={styles.engineNote}>
+        AI가 단톡 답장을 사람별 시간으로 해석하고, 코드가 30분 단위 교집합·상충·미응답을 직접 계산했습니다. 해석이 다르면 아래에서 수정해 AI 재호출 없이 즉시 다시 계산할 수 있어요.
+      </p>
 
       {parse.warnings.length > 0 ? (
         <div className={styles.warningBox} role="status">

@@ -100,9 +100,28 @@ function InlinePersonEditor({ person, editableDates, onSave, onCancel }: InlineE
     if (status === "conditional" && !hasConditional) setStatus("confirmed");
   }
 
+  function handleFillAllDatesAvailable() {
+    setError(null);
+    const filled: TimeSlot[] = editableDates.map((date) => ({
+      date,
+      start: "09:00",
+      end: "23:00",
+      kind: "available",
+    }));
+    setSlots(filled);
+    setStatus("confirmed");
+    if (!summary.trim() || summary.includes("아무 때나") || summary === "답장 없음") {
+      setSummary("후보 기간 전체 09:00~23:00 가능 (직접 반영)");
+    }
+  }
+
   function handleSave() {
     setError(null);
     const cleanedSlots = status === "no_reply" || status === "unparsed" ? [] : [...slots].sort(compareTimeSlots);
+    if ((status === "confirmed" || status === "conditional") && cleanedSlots.length === 0) {
+      setError("확정·조건부 상태는 시간대를 1개 이상 추가해야 추천 계산에 반영됩니다.");
+      return;
+    }
     const nextSummary = summary.trim() || summarizeSlots(cleanedSlots, status);
 
     onSave({
@@ -235,6 +254,9 @@ function InlinePersonEditor({ person, editableDates, onSave, onCancel }: InlineE
           ))}
           <button type="button" className={styles.smallButton} onClick={handleAddSlot}>
             시간 추가
+          </button>
+          <button type="button" className={styles.smallButton} onClick={handleFillAllDatesAvailable}>
+            전체 기간 가능(09~23시)
           </button>
         </div>
       </div>
