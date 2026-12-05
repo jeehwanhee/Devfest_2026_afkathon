@@ -15,21 +15,24 @@ interface TimeRange {
   end: number;
 }
 
+interface EvidenceRange extends TimeRange {
+  lines: number[];
+}
+
 interface Block extends TimeRange {
   date: string;
   marks: Mark[];
 }
 
-type DayAvailability = Record<SlotKind, TimeRange[]> & { possible: TimeRange[] };
+type DayAvailability = Record<SlotKind, EvidenceRange[]> & { possible: EvidenceRange[] };
 
 interface PersonAvailability {
   name: string;
   replied: boolean;
   parsed: boolean;
   conditional: boolean;
-  evidence: Set<number>;
   days: Map<string, DayAvailability>;
-  conflicts: Map<string, TimeRange[]>;
+  conflicts: Map<string, EvidenceRange[]>;
 }
 
 export function toMinutes(time: string): number {
@@ -82,7 +85,6 @@ function collectAvailability(people: ParsedPerson[]): PersonAvailability[] {
         replied: false,
         parsed: false,
         conditional: false,
-        evidence: new Set(),
         days: new Map(),
         conflicts: new Map(),
       };
@@ -94,9 +96,7 @@ function collectAvailability(people: ParsedPerson[]): PersonAvailability[] {
     if (entry.status === "unparsed") continue;
     person.parsed = true;
     person.conditional ||= entry.status === "conditional";
-    for (const line of entry.evidenceLines) {
-      if (Number.isSafeInteger(line) && line > 0) person.evidence.add(line);
-    }
+    const lines = entry.evidenceLines.filter((line) => Number.isSafeInteger(line) && line > 0);
 
     for (const slot of entry.slots) {
       const start = toMinutes(slot.start);
@@ -108,7 +108,7 @@ function collectAvailability(people: ParsedPerson[]): PersonAvailability[] {
         day = { available: [], conditional: [], unavailable: [], possible: [] };
         person.days.set(slot.date, day);
       }
-      day[slot.kind].push({ start, end });
+      day[slot.kind].push({ start, end, lines });
       person.conditional ||= slot.kind === "conditional";
     }
   }
@@ -117,13 +117,14 @@ function collectAvailability(people: ParsedPerson[]): PersonAvailability[] {
     for (const [date, day] of person.days) {
       day.available.sort(byStart);
       day.possible = [...day.available, ...day.conditional].sort(byStart);
-      const conflicts: TimeRange[] = [];
+      const conflicts: EvidenceRange[] = [];
       for (const possible of day.possible) {
         for (const unavailable of day.unavailable) {
           if (!overlaps(possible, unavailable)) continue;
           conflicts.push({
             start: Math.max(possible.start, unavailable.start),
             end: Math.min(possible.end, unavailable.end),
+            lines: [...possible.lines, ...unavailable.lines],
           });
         }
       }
@@ -131,6 +132,26 @@ function collectAvailability(people: ParsedPerson[]): PersonAvailability[] {
     }
   }
   return [...byName.values()];
+}
+
+function describeConflict(person: PersonAvailability): Conflict | undefined {
+  const days = [...person.conflicts].sort(([first], [second]) => first.localeCompare(second));
+  const firstDay = days[0];
+  if (!firstDay) return;
+
+  const [date, ranges] = firstDay;
+  const firstRange = ranges.reduce((earliest, range) => range.start < earliest.start ? range : earliest);
+  const lines = new Set<number>();
+  for (const [, conflicts] of days) {
+    for (const { lines: sourceLines } of conflicts) {
+      for (const line of sourceLines) lines.add(line);
+    }
+  }
+  return {
+    name: person.name,
+    lines: [...lines].sort((first, second) => first - second),
+    reason: `가능과 불가 응답이 겹칩니다. 첫 상충 시간은 ${date} ${toHhMm(firstRange.start)}~${toHhMm(firstRange.end)}입니다.`,
+  };
 }
 
 function classify(person: PersonAvailability, date: string, meeting: TimeRange): Mark {
@@ -176,13 +197,8 @@ export const computeSchedule: ComputeSchedule = (people, opts = {}) => {
   const conflicts: Conflict[] = [];
   for (const person of participants) {
     for (const date of person.days.keys()) dates.add(date);
-    if (person.conflicts.size > 0) {
-      conflicts.push({
-        name: person.name,
-        lines: [...person.evidence].sort((first, second) => first - second),
-        reason: `같은 시간대에 가능과 불가 응답이 겹칩니다 (${[...person.conflicts.keys()].sort().join(", ")}).`,
-      });
-    }
+    const conflict = describeConflict(person);
+    if (conflict) conflicts.push(conflict);
   }
 
   const blocks: Block[] = [];

@@ -88,6 +88,7 @@ test("keeps contested times out of confirmed counts and preserves the source lin
     person("민지", [slot("17:00", "19:00")], "confirmed", [7, 2, 2]),
     person("준호", [slot("17:00", "19:00")]),
     person(" 민지 ", [slot("18:30", "19:00", "unavailable")], "confirmed", [9]),
+    person("민지", [slot("17:00", "19:00", "available", tuesday)], "confirmed", [11]),
   ];
   const result = computeSchedule(people);
   assert.deepEqual(result.candidates[0].availableNames, ["민지", "준호"]);
@@ -95,7 +96,7 @@ test("keeps contested times out of confirmed counts and preserves the source lin
   assert.equal(result.candidates[1].total, 2);
   assert.equal(result.unresolved.conflicts.length, 1);
   assert.deepEqual(result.unresolved.conflicts[0].lines, [2, 7, 9]);
-  assert.match(result.unresolved.conflicts[0].reason, /2026-12-07/);
+  assert.match(result.unresolved.conflicts[0].reason, /2026-12-07 18:30~19:00/);
 
   const corrected = computeSchedule(people.slice(0, 2));
   assert.deepEqual(corrected.unresolved.conflicts, []);
