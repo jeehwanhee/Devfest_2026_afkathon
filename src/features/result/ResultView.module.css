@@ -11,6 +11,17 @@
   margin-bottom: 6px;
 }
 
+.topBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.emptyActions {
+  margin-top: 12px;
+}
+
 .engineNote {
   margin: 0 0 12px;
   font-size: 0.86rem;
@@ -411,7 +422,8 @@
   }
 
   .drawerControls button,
-  .copyAction button {
+  .copyAction button,
+  .emptyActions button {
     width: 100%;
   }
 }

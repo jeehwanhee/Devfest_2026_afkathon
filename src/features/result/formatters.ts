@@ -49,6 +49,21 @@ export function isValidHhMm(value: string): boolean {
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value) || value === "24:00";
 }
 
+export function hhMmToMinutes(value: string): number | null {
+  if (!isValidHhMm(value)) return null;
+  if (value === "24:00") return 24 * 60;
+  return Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+}
+
+export function formatMeetingDuration(minutes: number): string {
+  const safe = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(safe / 60);
+  const mins = safe % 60;
+  if (hours === 0) return `${mins}분`;
+  if (mins === 0) return `${hours}시간`;
+  return `${hours}시간 ${mins}분`;
+}
+
 export function normalizeHhMm(raw: string): string {
   const trimmed = raw.trim();
   const singleHour = /^(\d):([0-5]\d)$/.exec(trimmed);

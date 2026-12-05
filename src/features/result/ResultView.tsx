@@ -17,9 +17,16 @@ import UnresolvedPanel from "./UnresolvedPanel";
 import PersonEditorList from "./PersonEditorList";
 import TranscriptDrawer from "./TranscriptDrawer";
 import WeeklySummaryDrawer from "./WeeklySummaryDrawer";
+import { formatMeetingDuration } from "./formatters";
 import styles from "./ResultView.module.css";
 
-export default function ResultView({ parse, result, onEditPerson }: ResultViewProps) {
+export default function ResultView({
+  parse,
+  result,
+  onEditPerson,
+  conditions,
+  onRelaxConditions,
+}: ResultViewProps) {
   const [meetingTitle, setMeetingTitle] = useState("팀플 회의");
   const [editingName, setEditingName] = useState<string | null>(null);
   const [recalcNotice, setRecalcNotice] = useState<string | null>(null);
@@ -78,11 +85,18 @@ export default function ResultView({ parse, result, onEditPerson }: ResultViewPr
   return (
     <section className={styles.root} aria-label="추천 결과">
       <div className={styles.topBar}>
-        {parse.source === "fallback" ? (
-          <Badge tone="warn">예시 결과 (AI 응답 대신 사전 검증된 해석을 표시 중)</Badge>
-        ) : (
-          <Badge tone="ok">AI 해석 + 코드 계산</Badge>
-        )}
+        <div className={styles.topBadges}>
+          {parse.source === "fallback" ? (
+            <Badge tone="warn">예시 결과 (AI 응답 대신 사전 검증된 해석을 표시 중)</Badge>
+          ) : (
+            <Badge tone="ok">AI 해석 + 코드 계산</Badge>
+          )}
+          {conditions ? (
+            <Badge tone="info">
+              {formatMeetingDuration(conditions.minMinutes)} · {conditions.minAttendees}명 이상
+            </Badge>
+          ) : null}
+        </div>
         <span className="muted">기준일 {parse.baseDate} · {parse.people.length}명 분석</span>
       </div>
       <p className={styles.engineNote}>
@@ -120,10 +134,31 @@ export default function ResultView({ parse, result, onEditPerson }: ResultViewPr
 
       {result.candidates.length === 0 ? (
         <div className="card" role="status">
-          <h2>겹치는 회의 시간이 없습니다</h2>
+          <h2>
+            {conditions
+              ? `${conditions.minAttendees}명 이상 모이는 시간이 없어요`
+              : "겹치는 회의 시간이 없습니다"}
+          </h2>
           <p className="muted" style={{ margin: 0 }}>
-            아래 ‘확인이 필요한 사람’ 또는 ‘사람별 해석 검수 · 수정’에서 시간대를 조정하면 즉시 다시 계산됩니다.
+            {conditions
+              ? `현재 조건(${formatMeetingDuration(conditions.minMinutes)} · ${conditions.minAttendees}명 이상)을 만족하는 시간이 없습니다. `
+              : ""}
+            {conditions && conditions.minAttendees <= 1
+              ? "회의 길이를 줄이거나 아래 ‘사람별 해석 검수 · 수정’에서 시간대를 조정해 주세요."
+              : "최소 참석 인원을 낮추거나 아래 ‘사람별 해석 검수 · 수정’에서 시간대를 조정하면 즉시 다시 계산됩니다."}
           </p>
+          {onRelaxConditions && (!conditions || conditions.minAttendees > 1) ? (
+            <div className={`row ${styles.emptyActions}`}>
+              <button type="button" className="primary" onClick={onRelaxConditions}>
+                조건 완화
+              </button>
+              {conditions ? (
+                <span className="muted">
+                  최소 참석 인원을 {conditions.minAttendees - 1}명으로 낮춰 다시 찾아요
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : (
         result.candidates.map((candidate, index) => (
@@ -134,6 +169,7 @@ export default function ResultView({ parse, result, onEditPerson }: ResultViewPr
             people={parse.people}
             lines={parse.lines}
             title={meetingTitle}
+            minMinutes={conditions?.minMinutes}
             shareUrl={shareUrl}
           />
         ))

@@ -1,9 +1,11 @@
 /** 확정 공지 / 미응답자 리마인드 문구 템플릿 (코드 생성, LLM 없음) — 소유: Gkadudcks */
 import type { AnnouncementInput, Conflict } from "@/lib/schema";
 import { formatShort } from "@/lib/dates";
+import { formatMeetingDuration, hhMmToMinutes } from "./formatters";
 
 export interface AnnouncementOptions {
   shareUrl?: string;
+  minMinutes?: number;
 }
 
 export function buildAnnouncement(
@@ -12,9 +14,19 @@ export function buildAnnouncement(
 ): string {
   const cleanTitle = title.trim() || "팀플 회의";
   const attendees = [...candidate.availableNames, ...candidate.conditionalNames];
+
+  let durationSuffix = "";
+  if (options?.minMinutes && options.minMinutes > 0) {
+    const startMin = hhMmToMinutes(candidate.start);
+    const endMin = hhMmToMinutes(candidate.end);
+    const span = startMin !== null && endMin !== null && endMin > startMin ? endMin - startMin : null;
+    const durationLabel = formatMeetingDuration(options.minMinutes);
+    durationSuffix = span === options.minMinutes ? ` (${durationLabel})` : ` (회의 길이 ${durationLabel} 기준)`;
+  }
+
   const lines = [
     `📌 ${cleanTitle} 일정 확정`,
-    `🗓 ${formatShort(candidate.date)} ${candidate.start}~${candidate.end}`,
+    `🗓 ${formatShort(candidate.date)} ${candidate.start}~${candidate.end}${durationSuffix}`,
     `✅ 참석 가능 ${candidate.availableNames.length}/${candidate.total}명: ${candidate.availableNames.join(", ") || "없음"}`,
   ];
 

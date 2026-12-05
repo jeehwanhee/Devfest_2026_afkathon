@@ -15,6 +15,7 @@ export interface CandidateCardProps {
   people: ParsedPerson[];
   lines: string[];
   title: string;
+  minMinutes?: number;
   shareUrl?: string;
 }
 
@@ -33,10 +34,11 @@ export default function CandidateCard({
   people,
   lines,
   title,
+  minMinutes,
   shareUrl,
 }: CandidateCardProps) {
   const [copiedState, setCopiedState] = useState<{ status: Exclude<CopyStatus, "idle">; text: string } | null>(null);
-  const announcementText = buildAnnouncement({ candidate, title }, { shareUrl });
+  const announcementText = buildAnnouncement({ candidate, title }, { shareUrl, minMinutes });
   const copyStatus: CopyStatus = copiedState?.text === announcementText ? copiedState.status : "idle";
 
   const peopleByName = new Map<string, ParsedPerson>();

@@ -27,9 +27,10 @@ describe("result integration across all 3 presets and inline-edit recalculation"
 
     const announcement = buildAnnouncement(
       { candidate: top, title: "팀플 회의" },
-      { shareUrl: "https://schedule-finder.run.app" },
+      { shareUrl: "https://schedule-finder.run.app", minMinutes: 120 },
     );
     expect(announcement).toContain("6/6명");
+    expect(announcement).toContain("(2시간)");
     expect(announcement).toContain("https://schedule-finder.run.app");
   });
 

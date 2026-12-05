@@ -3,6 +3,7 @@ import type { Candidate, ParsedPerson } from "@/lib/schema";
 import { buildAnnouncement, buildRemindMessage } from "./announcement";
 import {
   buildEditableDates,
+  formatMeetingDuration,
   isValidHhMm,
   normalizeHhMm,
   resolveEvidenceLines,
@@ -38,6 +39,14 @@ describe("announcement templates", () => {
   it("falls back to default title when title is blank", () => {
     const text = buildAnnouncement({ candidate: sampleCandidate, title: "   " });
     expect(text).toContain("팀플 회의 일정 확정");
+  });
+
+  it("reflects selected meeting duration in announcement text", () => {
+    const exactSpan = buildAnnouncement({ candidate: sampleCandidate }, { minMinutes: 120 });
+    expect(exactSpan).toContain("12/10(목) 19:00~21:00 (2시간)");
+
+    const shorterMin = buildAnnouncement({ candidate: sampleCandidate }, { minMinutes: 90 });
+    expect(shorterMin).toContain("12/10(목) 19:00~21:00 (회의 길이 1시간 30분 기준)");
   });
 
   it("builds a reminder covering noReply, unparsed, conditional, and conflicts", () => {
@@ -77,6 +86,13 @@ describe("result formatters", () => {
       text: null,
       valid: false,
     });
+  });
+
+  it("formats meeting durations consistently with ConditionsBar", () => {
+    expect(formatMeetingDuration(30)).toBe("30분");
+    expect(formatMeetingDuration(60)).toBe("1시간");
+    expect(formatMeetingDuration(90)).toBe("1시간 30분");
+    expect(formatMeetingDuration(120)).toBe("2시간");
   });
 
   it("normalizes and validates HH:MM times", () => {
