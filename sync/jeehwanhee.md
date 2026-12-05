@@ -36,6 +36,11 @@
 
 - ✅ **조건 기능 계약·연결**: `MeetingConditions`/`ConditionsBarProps`/`ResultViewProps.conditions?`·`onRelaxConditions?`/`ScheduleOptions.minAttendees?` 추가, `app/page.tsx`가 조건 상태 보유 → 즉시 재계산. `src/features/options/ConditionsBar.tsx` 초기 버전(Clobas0 소유). 상세: [NEXT_TASKS.md](../docs/NEXT_TASKS.md) ★ 섹션
 
+- ✅ **심사 로봇 시뮬레이션 E2E** (`npm run test:e2e`, 로컬 Edge 사용·다운로드 불필요, 기본 대상 = 배포 URL / `BASE_URL=http://localhost:3000`으로 로컬 가능)
+  - 배포 rev 00006 결과: Core flow 3단계 완주 7.9초(실제 AI), 첫 [공지 문구 복사] 15번째/총 28개(60개 이내), 콘솔·HTTP 에러 0건, placeholder 누락 0, `<select>` 0, 모바일 390px 가로 넘침 0, 회의 길이 2시간 → 1순위 목 19:00~21:00 유지
+  - `/favicon.ico` 404 콘솔 에러 수정(`app/icon.svg`)
+  - **UI 바꾸면 푸시 전에 `npm run test:e2e` (로컬 서버 대상) 꼭 돌려 주세요**
+
 ## 공용 파일 / 타 팀원 요청
 - (없음)
 - `wjdan6`: `computeSchedule` 에 `opts.minAttendees` 필터(확정+조건부 ≥ N, 기본 1) + 경계 테스트 부탁해요. 현재는 무시됨.
