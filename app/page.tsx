@@ -6,8 +6,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import InputPanel from "@/features/input/InputPanel";
 import ResultView from "@/features/result/ResultView";
+import ConditionsBar from "@/features/options/ConditionsBar";
 import { computeSchedule } from "@/lib/analyzer";
-import type { ParsedPerson, ParseResponse } from "@/lib/schema";
+import { DEFAULT_MEETING_MINUTES, type MeetingConditions, type ParsedPerson, type ParseResponse } from "@/lib/schema";
 
 export default function Home() {
   const [parse, setParse] = useState<ParseResponse | null>(null);
@@ -15,11 +16,27 @@ export default function Home() {
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const resultRef = useRef<HTMLDivElement>(null);
 
-  const result = useMemo(() => (parse ? computeSchedule(parse.people) : null), [parse]);
+  /** null = 아직 사용자가 안 바꿈 → 인원수 기준 기본값(과반) 사용 */
+  const [userConditions, setUserConditions] = useState<MeetingConditions | null>(null);
 
+  const total = parse?.people.length ?? 0;
+  const conditions: MeetingConditions = userConditions ?? {
+    minMinutes: DEFAULT_MEETING_MINUTES,
+    minAttendees: Math.max(1, Math.ceil(total / 2)),
+  };
+
+  const result = useMemo(
+    () =>
+      parse
+        ? computeSchedule(parse.people, { minMinutes: conditions.minMinutes, minAttendees: conditions.minAttendees })
+        : null,
+    [parse, conditions.minMinutes, conditions.minAttendees],
+  );
+
+  // 새 분석 결과가 도착했을 때만 결과로 스크롤 (조건 변경 시에는 스크롤하지 않음)
   useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+    if (parse) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [parse?.lines]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleSubmit(messages: string, members?: string[]) {
     setLoading(true);
@@ -36,6 +53,7 @@ export default function Home() {
         setErrorMessage(msg);
         return;
       }
+      setUserConditions(null);
       setParse(data as ParseResponse);
     } catch {
       setErrorMessage("네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
@@ -58,7 +76,20 @@ export default function Home() {
       </header>
       <InputPanel onSubmit={handleSubmit} loading={loading} errorMessage={errorMessage} />
       <div ref={resultRef}>
-        {parse && result ? <ResultView parse={parse} result={result} onEditPerson={handleEditPerson} /> : null}
+        {parse && result ? (
+          <>
+            <ConditionsBar value={conditions} total={total} onChange={setUserConditions} />
+            <ResultView
+              parse={parse}
+              result={result}
+              onEditPerson={handleEditPerson}
+              conditions={conditions}
+              onRelaxConditions={() =>
+                setUserConditions({ ...conditions, minAttendees: Math.max(1, conditions.minAttendees - 1) })
+              }
+            />
+          </>
+        ) : null}
       </div>
     </main>
   );

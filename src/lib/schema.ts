@@ -74,7 +74,23 @@ export interface ScheduleOptions {
   dayEnd?: HhMm;
   /** 반환할 후보 수, 기본 3 */
   topK?: number;
+  /**
+   * 최소 참석 인원 — 확정 가능 + 조건부 가능 인원이 이 수 미만인 후보는 제외. 기본 1 (엔진)
+   * 화면 기본값은 과반(ceil(전체/2)), page.tsx 가 계산해서 넘긴다.
+   */
+  minAttendees?: number;
 }
+
+/** 화면에서 사용자가 고르는 계산 조건 (page.tsx 가 상태 보유, 바꾸면 LLM 재호출 없이 즉시 재계산) */
+export interface MeetingConditions {
+  /** 회의 길이(분): 30 | 60 | 90 | 120 중 하나 (버튼), 기본 60 */
+  minMinutes: number;
+  /** 최소 참석 인원: 1 ~ total, 기본 과반 */
+  minAttendees: number;
+}
+
+export const MEETING_LENGTH_CHOICES = [30, 60, 90, 120] as const;
+export const DEFAULT_MEETING_MINUTES = 60;
 
 export interface Candidate {
   date: IsoDate;
@@ -132,6 +148,18 @@ export interface ResultViewProps {
   result: ScheduleResult;
   /** 사람별 해석 수정 → page 가 people 교체 후 재계산 */
   onEditPerson: (updated: ParsedPerson) => void;
+  /** 현재 적용된 조건 (카드 상단 "60분 · 4명 이상" 표시, 공지 문구에 길이 반영) */
+  conditions?: MeetingConditions;
+  /** 후보가 없을 때 [조건 완화] 버튼 → page 가 minAttendees 를 1 낮춤 */
+  onRelaxConditions?: () => void;
+}
+
+/** src/features/options/ConditionsBar.tsx — default export (Clobas0) */
+export interface ConditionsBarProps {
+  value: MeetingConditions;
+  /** 판정 대상 전체 인원 (최소 인원 입력 상한) */
+  total: number;
+  onChange: (next: MeetingConditions) => void;
 }
 
 /** 공지/리마인드 문구 (src/features/result 내부 템플릿 함수, 코드 생성) */

@@ -34,5 +34,10 @@
   - 계약 변경(하위 호환): `InputPanelProps.onSubmit(messages, members?)` → `page.tsx`가 `members`를 API로 전달 → 답장 없는 사람 `no_reply`
   - API 폴백이 3종 프리셋 모두 지원. 테스트 `tests/presets.test.ts`(5개) 포함 전체 30개 통과
 
+- ✅ **조건 기능 계약·연결**: `MeetingConditions`/`ConditionsBarProps`/`ResultViewProps.conditions?`·`onRelaxConditions?`/`ScheduleOptions.minAttendees?` 추가, `app/page.tsx`가 조건 상태 보유 → 즉시 재계산. `src/features/options/ConditionsBar.tsx` 초기 버전(Clobas0 소유). 상세: [NEXT_TASKS.md](../docs/NEXT_TASKS.md) ★ 섹션
+
 ## 공용 파일 / 타 팀원 요청
 - (없음)
+- `wjdan6`: `computeSchedule` 에 `opts.minAttendees` 필터(확정+조건부 ≥ N, 기본 1) + 경계 테스트 부탁해요. 현재는 무시됨.
+- `Gkadudcks`: `ResultViewProps.conditions`(조건 표시·공지 길이 반영)와 `onRelaxConditions`(후보 0개일 때 [조건 완화] 버튼) 반영 부탁해요.
+- `Clobas0`: `src/features/options/ConditionsBar.tsx` 디자인·모바일 개선 부탁해요 (props 계약 유지).

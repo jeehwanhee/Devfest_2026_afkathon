@@ -12,11 +12,45 @@
 | 기본 구조·계약(`schema.ts`)·API `/api/parse`·Gemini(Vertex)·Cloud Run 배포·레이트 리밋 | ✅ 완료 (응답 4.8~6.2초, 5/5 실제 AI 응답) | `jeehwanhee` |
 | 계산 엔진(교집합·랭킹·충돌 감지) + 테스트 | ✅ 완료 | `wjdan6` |
 | 실측 과제(`USER_TEST.md`)·제출 초안·HTML 슬라이드 초안 | ✅ 초안 완료, 숫자 대기 | `wjdan6` |
-| 입력 화면 개선 + 프리셋 3종 | 🔄 작업 중 (미푸시) | `Clobas0` |
-| 결과 화면 (근거·수정·충돌·리마인드) | 🔄 작업 시작 | `Gkadudcks` |
+| 입력 화면 개선 + 프리셋 3종 | ✅ 완료 (사람 지시로 `jeehwanhee` 인수) | `Clobas0` |
+| 결과 화면 (근거·수정·충돌·리마인드) | ✅ 완료·배포 (rev 00005) | `Gkadudcks` |
 | 배포 사이트 3단계 실클릭 검증 | ⏳ 미완 (브라우저 연결 필요) | `jeehwanhee` |
 
 **아직 빠진 핵심 (C4 신뢰성 점수와 직결)**: ① 사람별 해석 **수정 → 즉시 재계산** UI ② **충돌 답장** 표시 ③ **미응답자 리마인드** 문구.
+
+---
+
+## ★ 신규: 최소 참석 인원 + 회의 길이 버튼 (2026-12-05 결정)
+
+**목표**: 사용자가 "몇 명 이상 모이면 OK"와 "회의 길이"를 정하면 **AI 재호출 없이 즉시 재계산**. 기본값만으로도 Core flow(목 19~21시 6/6)는 그대로.
+
+| 결정 사항 | 값 |
+| --- | --- |
+| 회의 길이 | 버튼 4개 `30분 / 1시간 / 1시간 30분 / 2시간`, 기본 **1시간** (`<select>` 금지 → `<button aria-pressed>`) |
+| 최소 참석 인원 | `placeholder` 있는 숫자 입력 + `[과반]` `[전원]` 버튼, 기본 **과반(ceil(전체/2))**, 범위 1~전체 |
+| 인원 기준 | **확정 가능 + 조건부 가능** 인원 ≥ 최소 인원 (모름·불가는 제외) |
+| 후보 없음 | "N명 이상 모이는 시간이 없어요" + `[조건 완화]` 버튼 → 최소 인원 1 감소 |
+| 위치 | 결과 바로 위 조건 바 (결과가 나온 뒤 표시) |
+
+**데이터 흐름**: `ConditionsBar`(값 변경) → `page.tsx` 상태 `MeetingConditions` → `computeSchedule(people, { minMinutes, minAttendees })` → `ResultView`(`conditions` 표시, 빈 결과면 `onRelaxConditions`)
+
+### 계약 (✅ `jeehwanhee` 푸시 완료 — `src/lib/schema.ts`, 기존 코드 호환)
+- `ScheduleOptions.minAttendees?: number`
+- `MeetingConditions { minMinutes; minAttendees }`, `MEETING_LENGTH_CHOICES = [30, 60, 90, 120]`, `DEFAULT_MEETING_MINUTES = 60`
+- `ConditionsBarProps { value; total; onChange }` → `src/features/options/ConditionsBar.tsx` (default export)
+- `ResultViewProps.conditions?`, `ResultViewProps.onRelaxConditions?` (선택 prop)
+
+### 담당별 할 일
+| 담당 | 할 일 | 파일 | 완료 기준 |
+| --- | --- | --- | --- |
+| `jeehwanhee` | ✅ 계약 추가, `page.tsx` 상태·재계산 연결, 동작하는 `ConditionsBar` 초기 버전 | `schema.ts`, `app/page.tsx`, `src/features/options/ConditionsBar.tsx`(초기) | ✅ 빌드·테스트 통과 |
+| `jeehwanhee` | 4명 반영 후 재배포 + Core flow·조건 변경 실클릭 확인 | — | 기본값으로 6/6 유지, 2시간·전원 선택 시 결과 변화 확인 |
+| **`wjdan6`** | 엔진에 `minAttendees` 필터 구현 (확정+조건부 ≥ N), 잘못된 값(0·음수·소수·전체 초과) 처리, 30/90/120분 경계 테스트 | `src/lib/analyzer/**`, `tests/**` | 예시: 2시간이면 목 19~21시 6/6 유지, 전원(6)+2시간 외 후보 없음 등 테스트 |
+| **`Clobas0`** | `ConditionsBar` 디자인·모바일 정리 (초기 버전 위에서 개선), 버튼 문구 고정 | `src/features/options/**` | 375px에서 한 화면에 정렬, `aria-pressed` 상태 표시 |
+| **`Gkadudcks`** | 결과 상단에 "1시간 · 3명 이상" 조건 표시, 후보 0개일 때 안내 + `[조건 완화]` 버튼(`onRelaxConditions`), 공지 문구에 회의 길이 반영 | `src/features/result/**` | 조건 바꾸면 카드·공지 즉시 갱신 |
+| **`wjdan6`** | 기획안 기능 목록·Core flow 문서에 "회의 길이·최소 인원 조건 즉시 재계산" 추가 (구현 확인 후) | `docs/SUBMISSION_DRAFT.md` | 화면과 문구 일치 |
+
+> ⚠️ 엔진(`wjdan6`)이 `minAttendees`를 구현하기 전까지는 인원 조건이 무시됨(길이 버튼은 이미 동작). Core flow 문구는 변경 없음.
 
 ---
 
