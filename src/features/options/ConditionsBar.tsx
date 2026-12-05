@@ -5,66 +5,74 @@
  * 계약: ConditionsBarProps (src/lib/schema.ts) — default export 유지
  * 로봇 규칙: <select> 금지 → 길이는 <button aria-pressed>, 인원은 placeholder 있는 <input> + 버튼
  */
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
 import { MEETING_LENGTH_CHOICES, type ConditionsBarProps } from "@/lib/schema";
-
-function clamp(n: number, total: number): number {
-  return Math.min(Math.max(1, Math.round(n)), Math.max(1, total));
-}
+import styles from "./ConditionsBar.module.css";
 
 export default function ConditionsBar({ value, total, onChange }: ConditionsBarProps) {
-  const [draft, setDraft] = useState(String(value.minAttendees));
-  useEffect(() => setDraft(String(value.minAttendees)), [value.minAttendees]);
+  const attendeeInputId = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const majority = Math.ceil(total / 2);
+
+  function selectAttendees(minAttendees: number) {
+    setDraft(null);
+    if (minAttendees !== value.minAttendees) onChange({ ...value, minAttendees });
+  }
 
   function commit(text: string) {
-    const n = Number(text);
-    if (!Number.isFinite(n) || text.trim() === "") {
-      setDraft(String(value.minAttendees));
-      return;
+    setDraft(null);
+    const number = Number(text);
+    if (text.trim() && Number.isFinite(number)) {
+      selectAttendees(Math.min(total, Math.max(1, Math.round(number))));
     }
-    onChange({ ...value, minAttendees: clamp(n, total) });
   }
 
   return (
-    <section className="card" aria-label="계산 조건">
-      <div className="row">
-        <strong>회의 길이</strong>
-        {MEETING_LENGTH_CHOICES.map((m) => (
-          <button
-            key={m}
-            type="button"
-            aria-pressed={value.minMinutes === m}
-            className={value.minMinutes === m ? "primary" : undefined}
-            onClick={() => onChange({ ...value, minMinutes: m })}
-          >
-            {m < 60 ? `${m}분` : `${m / 60}시간${m % 60 ? " 30분" : ""}`}
+    <section className={`card ${styles.conditions}`} aria-label="계산 조건">
+      <fieldset className={styles.group}>
+        <legend>회의 길이</legend>
+        <div className={styles.lengthChoices}>
+          {MEETING_LENGTH_CHOICES.map((minutes) => (
+            <button
+              key={minutes}
+              type="button"
+              aria-pressed={value.minMinutes === minutes}
+              onClick={() => onChange({ ...value, minMinutes: minutes })}
+            >
+              {minutes < 60 ? `${minutes}분` : `${Math.floor(minutes / 60)}시간`}
+              {minutes > 60 && minutes % 60 ? ` ${minutes % 60}분` : ""}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div className={styles.group}>
+        <label htmlFor={attendeeInputId}>최소 참석 인원</label>
+        <div className={styles.attendees}>
+          <div className={styles.attendeeInput}>
+            <input
+              id={attendeeInputId}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={total}
+              value={draft ?? value.minAttendees}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={(event) => commit(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+              }}
+              placeholder="예: 3"
+              aria-describedby={`${attendeeInputId}-total`}
+            />
+            <span id={`${attendeeInputId}-total`} className="muted">/ {total}명 이상</span>
+          </div>
+          <button type="button" aria-pressed={value.minAttendees === majority} onClick={() => selectAttendees(majority)}>
+            과반
           </button>
-        ))}
-      </div>
-      <div className="row" style={{ marginTop: 8 }}>
-        <strong>최소 참석</strong>
-        <input
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={total}
-          value={draft}
-          style={{ width: 90 }}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={(e) => commit(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") commit((e.target as HTMLInputElement).value);
-          }}
-          placeholder={`최소 인원 (1~${total})`}
-          aria-label="최소 참석 인원"
-        />
-        <span className="muted">/ {total}명 이상</span>
-        <button type="button" onClick={() => onChange({ ...value, minAttendees: Math.ceil(total / 2) })}>
-          과반
-        </button>
-        <button type="button" onClick={() => onChange({ ...value, minAttendees: total })}>
-          전원
-        </button>
+          <button type="button" aria-pressed={value.minAttendees === total} onClick={() => selectAttendees(total)}>
+            전원
+          </button>
+        </div>
       </div>
     </section>
   );

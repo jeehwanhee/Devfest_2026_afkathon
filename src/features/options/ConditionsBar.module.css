@@ -1,0 +1,83 @@
+.conditions {
+  display: grid;
+  gap: 12px 20px;
+}
+
+.group {
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.group legend,
+.group label {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.lengthChoices,
+.attendees,
+.attendeeInput {
+  display: grid;
+  gap: 6px;
+}
+
+.lengthChoices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.attendees {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.attendeeInput {
+  grid-template-columns: minmax(0, 5rem) auto;
+  align-items: center;
+  justify-content: start;
+}
+
+.attendeeInput input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.attendeeInput span {
+  white-space: nowrap;
+}
+
+.conditions button {
+  padding: 5px 8px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.conditions button[aria-pressed="true"] {
+  background: #eef2ff;
+  border-color: var(--primary);
+  color: #2548b8;
+  font-weight: 700;
+}
+
+.conditions :is(button, input):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 680px) {
+  .conditions {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 350px) {
+  .lengthChoices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
