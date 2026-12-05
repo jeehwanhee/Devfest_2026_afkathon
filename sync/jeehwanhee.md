@@ -3,9 +3,10 @@
 > 기본 공용 파일(`package.json`, `requirements.txt`, 루트 진입점/라우터, `.gitignore`, `.env.example`) 관리 담당
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
-- `app/**`, `src/lib/gemini.ts`, `src/lib/parseValidation.ts`, `src/lib/dates.ts`, `src/lib/schema.ts`, 루트 설정 파일(package.json·tsconfig·next.config·.env.example·Dockerfile) — Gemini 실연동 + Cloud Run 배포
+- 16:30~17:10 시스템 테스트·배포·점수 반복 루프 (역할표: docs/FINAL_40.md) — `app/**`, `src/lib/**`, `e2e/**`, `eval/**`, 배포
 
 ## 작업 예정 (Next)
+- 배포 rev 00009: E2E 6/6 (Core flow·모바일·조건·해석 수정 재계산·조건부 분리·조건 완화), 대조군 30/36 vs 서비스 12/12
 - 팀원 컴포넌트 통합(app/page.tsx), 응답 지연 측정
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
