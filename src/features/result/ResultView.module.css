@@ -406,6 +406,18 @@
   white-space: nowrap;
 }
 
+.weeklyTable th:first-child,
+.weeklyTable td:first-child {
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.weeklyTable td:first-child {
+  background: var(--card);
+}
+
 .weeklyCellSlots {
   display: flex;
   flex-direction: column;

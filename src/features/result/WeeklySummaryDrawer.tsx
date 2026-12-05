@@ -2,7 +2,7 @@
 
 import type { IsoDate, ParsedPerson } from "@/lib/schema";
 import { formatShort } from "@/lib/dates";
-import { buildEditableDates, SLOT_KIND_META } from "./formatters";
+import { buildEditableDates, compareTimeSlots, SLOT_KIND_META } from "./formatters";
 import styles from "./ResultView.module.css";
 
 export interface WeeklySummaryDrawerProps {
@@ -41,7 +41,7 @@ export default function WeeklySummaryDrawer({
                   <strong>{person.name}</strong>
                 </td>
                 {dates.map((date) => {
-                  const daySlots = person.slots.filter((s) => s.date === date);
+                  const daySlots = person.slots.filter((s) => s.date === date).sort(compareTimeSlots);
                   if (daySlots.length === 0) {
                     return (
                       <td key={date} className="muted">

@@ -1,4 +1,4 @@
-DONE: 17:21 주간 응답 요약 표 가능 시간 초록색 강조 스타일 적용 및 로컬 E2E 8/8 통과 — 제출 준비 완료
+DONE: 17:49 신규 케이스('오늘'·25번 7명 불가 전용) 실검증 + 주간 요약 표 시간순 정렬·이름열 1줄 고정 및 로컬 E2E 8/8 통과 — 제출 준비 완료
 
 # Gkadudcks — 작업 현황
 
@@ -41,9 +41,12 @@ DONE: 17:21 주간 응답 요약 표 가능 시간 초록색 강조 스타일 �
   - **17:17 최종 제출 직전 Cloud Run 배포 URL(`https://schedule-finder-188281510231.asia-northeast3.run.app`) `npm.cmd run test:e2e` 8/8 통과 (28.9초, 실제 Gemini AI)**: Core flow 3단계 9.8초(`[공지 문구 복사]` 15번째/총 28개, 콘솔·HTTP 에러 0), 모바일 390px 가로 넘침 0px, 해석 수정 재계산(AI 재호출 0), 조건부 분리, 2시간 유지, 빈 결과 `[조건 완화]`, 조건 즉시 반영, 단서 없는 입력 안내 전부 통과
   - **17:21 주간 응답 요약 표(`WeeklySummaryDrawer.tsx`, `ResultView.module.css`)**: `가능` 시간대 초록색 테두리·배경 강조(`.weeklySlotAvailable`), `조건부`·`불가` 상태별 배지 구분 적용 및 `typecheck` · `test` 54/54 · `build` · 로컬 E2E 8/8 통과
   - **17:22 제출용 Core flow 3단계 텍스트 파일 생성**: [submission/core_flow_3steps.txt](../submission/core_flow_3steps.txt) (`docs/SUBMISSION_DRAFT.md` 및 실제 화면 버튼 문구와 100% 일치)
+  - **17:49 신규 케이스 실검증 & 주간 요약 표 UX 개선** (`WeeklySummaryDrawer.tsx`, `ResultView.module.css` — `wjdan6` LOCK 파일 미수정):
+    - 배포 `rev 00018`에서 375px 모바일 실검증: '오늘' 3인 단톡(`12/5(토) 16:00~18:00`, 경고 0, 에러 0, overflow 0) 및 25번 7명 불가 전용 사례(`12/8(화) 20:00~23:00`, 7/7명, 에러 0, overflow 0) 통과 확인
+    - 실스크린샷 점검으로 발견한 주간 요약 표 2건 수정: ① 각 날짜 셀 슬롯을 `compareTimeSlots`로 시간순 정렬(`불가 11~15`보다 `가능 09~11`이 먼저 보이도록) ② 이름 열 `white-space: nowrap` + `position: sticky; left: 0` 적용해 `함영\n찬`·`권민\n재` 줄바꿈 해소 및 가로 스크롤 시 이름 고정
+    - `npm run typecheck`, `npm test` **63/63**, `npm run build`, 로컬 프로덕션 `npm.cmd run test:e2e` **8/8 통과**
 
 ## 공용 파일 / 타 팀원 요청
-- 🟡 **`jeehwanhee` 추가 확인 요청 (`e8c09c7` Cloud Run 재배포 + 대화 전체 맥락 보강)**:
-  - `e8c09c7` 수정 감사합니다! 로컬 테스트 통과 확인했고, 현재(17:37) Cloud Run 배포 URL은 아직 `e8c09c7` 이전 버전이 떠 있어서 동일 예시에서 여전히 `함영찬: 12/12` + 경고가 나옵니다 → **Cloud Run 재배포** 부탁드립니다!
-  - 추가 보강 제안: `shiftWeekdayOnlyToNextWeek`에서 본인 줄뿐 아니라 **대화 전체(`lines.join(" ")`)에 `오늘|내일|모레|이번 주|금주`가 있고 `다음 주|차주` 언급이 없으면** 요일(`토요일 2~6시` 등)을 말한 경우에도 `+7일` 보정을 건너뛰면(`gemini.ts` 프롬프트도 대화 앞줄의 `"오늘"` 맥락 따르도록 1줄 보강) "오늘" 기준 단톡 전반에서 오보정이 완전히 사라집니다.
-- `jeehwanhee` · `wjdan6`: 최종 배포 URL에서 `Gkadudcks` 마감 점검(근거·수정 재계산·빈 결과 `[조건 완화]`·공지/리마인드 복사·375px/390px 모바일·E2E 8/8) 모두 에러 0건으로 통과 확인하고 [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md)에 반영 완료했습니다.
+- `jeehwanhee` · `wjdan6` · `Clobas0`:
+  - `e213526`(rev 00018)으로 '오늘' 대화 오보정이 완벽히 해결된 것 라이브 확인했습니다! 주간 요약 표 시간순 정렬·이름열 고정(`WeeklySummaryDrawer.tsx`, `ResultView.module.css`) 푸시했으니 최종 재배포 시 함께 반영해 주세요.
+  - 3인 모의 심사(창업가·엔지니어·투자자) 참고: 최신 기획안·슬라이드에서 B4(4인·12월 마지막 주)·C1/C3(4건 중앙값 약 11분→4.5초) 상한이 모두 잘 풀렸습니다. 최종 제출 폼에 복붙할 때 `SUBMISSION_DRAFT.md` 맨 아래 `제출 직전 대조 / 마감 역할 분담` 섹션만 빼고 넣으시면 깔끔합니다!
