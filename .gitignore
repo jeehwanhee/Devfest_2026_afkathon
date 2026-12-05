@@ -31,3 +31,8 @@ Thumbs.db
 next-env.d.ts
 *.tsbuildinfo
 coverage/
+
+# Playwright
+e2e/.results/
+playwright-report/
+test-results/
