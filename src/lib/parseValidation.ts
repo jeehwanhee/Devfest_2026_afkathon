@@ -35,11 +35,18 @@ export const ParseRequestSchema = z.object({
 });
 
 /** 근거 줄 검증 + 시간 순서 검증. 새 배열을 반환한다(입력 불변). */
-export function verifyPeople(people: ParsedPerson[], lineCount: number): { people: ParsedPerson[]; warnings: string[] } {
+export function verifyPeople(
+  people: ParsedPerson[],
+  lineCount: number,
+  baseDate?: string,
+): { people: ParsedPerson[]; warnings: string[] } {
   const warnings: string[] = [];
   const verified = people.map((p) => {
     const evidenceLines = [...new Set(p.evidenceLines)].filter((n) => n >= 1 && n <= lineCount).sort((a, b) => a - b);
-    const slots = p.slots.filter((s) => s.start < s.end);
+    const slots = p.slots.filter((s) => s.start < s.end && (!baseDate || s.date >= baseDate));
+    if (baseDate && p.slots.some((s) => s.date < baseDate)) {
+      warnings.push(`${p.name}: 지난 날짜로 해석된 시간을 제외했습니다.`);
+    }
     if (evidenceLines.length !== p.evidenceLines.length) {
       warnings.push(`${p.name}: 존재하지 않는 근거 줄을 제거했습니다.`);
     }

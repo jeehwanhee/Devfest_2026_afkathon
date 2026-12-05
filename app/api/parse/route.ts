@@ -63,7 +63,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   try {
     const raw = await parseWithGemini(lines, baseDate, rangeDays);
-    const { people, warnings } = verifyPeople(raw, lines.length);
+    const { people, warnings } = verifyPeople(raw, lines.length, baseDate);
     if (people.length === 0) return fallback("답장에서 사람을 찾지 못함");
     const response: ParseResponse = {
       people: addNoReplyMembers(people, members),

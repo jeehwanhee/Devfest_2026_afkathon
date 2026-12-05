@@ -90,7 +90,7 @@ export function buildPrompt(lines: string[], baseDate: IsoDate, rangeDays: numbe
   const numbered = lines.map((l, i) => `L${String(i + 1).padStart(3, "0")}: ${l}`).join("\n");
   return [
     "너는 팀플·스터디 단톡방 답장에서 사람별 회의 가능 시간을 추출하는 파서다. 계산이나 추천은 하지 말고 해석만 한다.",
-    `오늘(기준일): ${baseDate}(${weekdayKo(baseDate)}). "다음 주"는 ${nextMonday(baseDate)}(월)부터 7일이다. 요일만 말하면 기준일 이후 가장 가까운 '다음 주' 해당 요일로 본다.`,
+    `오늘(기준일): ${baseDate}(${weekdayKo(baseDate)}). "다음 주"는 ${nextMonday(baseDate)}(월)부터 7일이다. 요일만 말하면(예: '토요일', '화목') 반드시 '다음 주'(${nextMonday(baseDate)}~${addDays(nextMonday(baseDate), 6)}) 안의 날짜로 바꾼다. 오늘·이번 주 날짜는 답장에 '오늘', '이번 주', '내일' 또는 구체 날짜가 있을 때만 쓴다. 기준일보다 과거 날짜는 절대 쓰지 않는다.`,
     `날짜 달력: ${calendarTable(baseDate, rangeDays)}`,
     "규칙:",
     "- 한 사람당 객체 1개. 이름은 '이름: 내용' 형식에서 추출. 질문만 한 사람(예: 팀장의 공지)은 제외.",

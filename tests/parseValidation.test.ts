@@ -78,3 +78,18 @@ describe("dates / prompt", () => {
     expect(prompt).toContain("2026-12-07(월)");
   });
 });
+
+describe("verifyPeople 과거 날짜", () => {
+  it("기준일보다 과거 날짜 슬롯은 제외하고 경고한다", () => {
+    const { people, warnings } = verifyPeople(
+      [person({ slots: [
+        { date: "2026-12-04", start: "10:00", end: "12:00", kind: "available" },
+        { date: "2026-12-12", start: "10:00", end: "12:00", kind: "available" },
+      ] })],
+      7,
+      "2026-12-05",
+    );
+    expect(people[0].slots.map((s) => s.date)).toEqual(["2026-12-12"]);
+    expect(warnings.some((w) => w.includes("지난 날짜"))).toBe(true);
+  });
+});
