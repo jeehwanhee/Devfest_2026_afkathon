@@ -10,6 +10,7 @@
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
 - [AGENTS.md](../AGENTS.md), [HACKATHON_RULES.md](../HACKATHON_RULES.md), [STRATEGY.md](../STRATEGY.md), [.gitignore](../.gitignore), `sync/*.md` 초기 세팅 완료
+- [docs/TOPIC_CANDIDATES.md](../docs/TOPIC_CANDIDATES.md): 주제 후보 A~K 비교 + 5관점(창업가·엔지니어·투자자·레드팀·타깃 사용자) 검증 결과, 현장 실측 프로토콜, 엔지니어 필수 조건 정리 (주제 미확정 — 팀 합의 필요)
 
 ## 공용 파일 / 타 팀원 요청
 - (없음)
