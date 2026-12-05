@@ -4,8 +4,9 @@
 
 단톡방에 쌓인 "화목 저녁 7시 이후", "수요일은 알바라 안 돼", "불가: 화 11:00~15:00" 같은 답장을 **그대로 붙여넣으면**, 모두가 모일 수 있는 회의 시간을 찾아 주고 확정 공지 문구까지 만들어 주는 웹 서비스입니다.
 
-- **배포 URL**: https://schedule-finder-188281510231.asia-northeast3.run.app
+- **배포 URL**: https://devfest-2026-afkathon.vercel.app
 - 로그인·설치·API 키 없이 바로 사용할 수 있습니다.
+- AI 해석은 IP당 분당 5회·하루 30회까지입니다. 한도를 넘어도 예시 데이터 체험은 계속 됩니다.
 
 ## 30초 체험 (핵심 흐름 3단계)
 
@@ -25,13 +26,13 @@
 | 불가 시간만 적은 답장 | 적지 않은 시간(09:00~23:00)을 가능으로 계산하고 그 사실을 화면에 안내 |
 | 공지·리마인드 복사 | 확정 공지(회의 길이·서비스 링크 포함), 미확정 인원 리마인드 문구 |
 
-## 검증 결과 (2026-12-05)
+## 검증 결과 (2026-12-05, 대회 당시 Cloud Run 배포 기준)
 
 | 항목 | 결과 | 상세 |
 | --- | --- | --- |
 | 정확도 (정답 고정 단톡 25건) | **서비스 25/25** vs Gemini 직접 질문 63/75 (84%) | [docs/EVAL_RESULTS.md](docs/EVAL_RESULTS.md) |
 | 브라우저 E2E (배포 URL, Edge) | **8/8** — 핵심 3단계, 모바일 390px, 콘솔 에러 0, 해석 수정 재계산, 조건 즉시 반영 등 | [e2e/](e2e/) |
-| 단위 테스트 | 66개 통과 | [tests/](tests/) |
+| 단위 테스트 | 71개 통과 (AI 호출 제한 포함, Vercel 이전 후) | [tests/](tests/) |
 
 ## 구조
 
@@ -65,8 +66,8 @@ npm run dev                  # http://localhost:3000
 
 | 환경변수 | 설명 |
 | --- | --- |
-| `GEMINI_API_KEY` | Google AI Studio 키 (방법 1) |
-| `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION=global` | Vertex AI + ADC (방법 2, 배포 기본값). 로컬은 `gcloud auth application-default login` 필요 |
+| `GEMINI_API_KEY` | Google AI Studio 키 (방법 1, Vercel 배포 기본값) |
+| `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION=global` | Vertex AI + ADC (방법 2, Cloud Run). 로컬은 `gcloud auth application-default login` 필요 |
 
 ## 스크립트
 
@@ -77,16 +78,23 @@ npm run dev                  # http://localhost:3000
 | `npm run eval` | 배포 API 정확도 평가 → `docs/EVAL_RESULTS.md` 갱신 (`EVAL_URL` 로 대상 변경) |
 | `npm run eval:baseline` | 범용 AI 직접 질문 대조군 (로컬 ADC 필요) |
 
-## 배포 (Cloud Run)
+## 배포 (Vercel)
 
-```bash
-gcloud run deploy schedule-finder --source . --region asia-northeast3 --project <PROJECT_ID> \
-  --allow-unauthenticated --min-instances 1 --memory 512Mi \
-  --set-env-vars "GOOGLE_CLOUD_PROJECT=<PROJECT_ID>,GOOGLE_CLOUD_LOCATION=global"
-```
+`main` 에 푸시하면 Vercel이 자동으로 배포합니다.
 
-- Windows PowerShell에서는 `gcloud.cmd` 사용
-- 심사 후 비용 절감: `--min-instances 0` 으로 업데이트
+1. Vercel에서 이 저장소를 Import (Framework: Next.js, 나머지 기본값)
+2. Environment Variables에 `GEMINI_API_KEY` (Google AI Studio 키)만 설정 — `GOOGLE_CLOUD_PROJECT` 는 넣지 않음
+3. 환경변수를 바꾼 뒤에는 Deployments에서 Redeploy
+
+| 운영 설정 | 값 | 위치 |
+| --- | --- | --- |
+| 모델 우선순위 | `gemini-3.5-flash` → `gemini-3.5-flash-lite` → 이전 모델 (404면 다음 모델) | `src/lib/gemini.ts` |
+| 전체 요청 제한 | IP당 분당 60회 | `src/lib/rateLimit.ts` |
+| AI 호출 제한 | IP당 분당 5회 · 하루 30회 (예시 입력은 한도 초과 시 예시 결과로 응답) | `src/lib/rateLimit.ts` |
+
+제한은 서버 인스턴스 메모리 기준이라 인스턴스 사이에 공유되지 않습니다.
+
+> 대회 당시에는 Cloud Run(Vertex AI, `asia-northeast3`)에 배포했고, 행사용 GCP 프로젝트 종료에 맞춰 Vercel로 옮겼습니다. Cloud Run으로 배포하려면 `GOOGLE_CLOUD_PROJECT`·`GOOGLE_CLOUD_LOCATION=global` 을 설정하고 `gcloud run deploy --source .` 를 사용하세요(Dockerfile 포함).
 
 ## 제출 자료
 

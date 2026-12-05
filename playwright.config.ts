@@ -8,7 +8,7 @@ export default defineConfig({
   reporter: [["list"]],
   outputDir: "e2e/.results",
   use: {
-    baseURL: process.env.BASE_URL ?? "https://schedule-finder-188281510231.asia-northeast3.run.app",
+    baseURL: process.env.BASE_URL ?? "https://devfest-2026-afkathon.vercel.app",
     channel: "msedge",
     headless: true,
     locale: "ko-KR",

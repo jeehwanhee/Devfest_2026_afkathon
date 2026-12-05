@@ -7,7 +7,7 @@ import type { ParseResponse } from "@/lib/schema";
 import { ParseRequestSchema, addNoReplyMembers, verifyPeople } from "@/lib/parseValidation";
 import { isLlmConfigured, parseWithGemini } from "@/lib/gemini";
 import { todayInSeoul } from "@/lib/dates";
-import { checkRateLimit, clientKey } from "@/lib/rateLimit";
+import { checkAiQuota, checkRateLimit, clientKey, formatRetryAfter } from "@/lib/rateLimit";
 import { findPreset } from "@/data/samples/presets";
 import { fillFromUnavailableOnly } from "@/lib/unavailableOnly";
 
@@ -25,7 +25,8 @@ function splitLines(messages: string): string[] {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const limit = checkRateLimit(clientKey(request));
+  const ip = clientKey(request);
+  const limit = checkRateLimit(ip);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: `요청이 너무 많습니다. ${limit.retryAfterSec}초 후 다시 시도해 주세요.` },
@@ -70,6 +71,15 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!preset && !TIME_HINT.test(input.data.messages)) return noTimes();
 
   if (!isLlmConfigured()) return fallback("AI 키 미설정");
+  // IP당 AI 호출 제한 (무료 API 한도 보호). 예시 입력은 폴백 결과로 계속 체험 가능
+  const quota = checkAiQuota(ip);
+  if (!quota.allowed) {
+    if (preset) return fallback("AI 호출 한도 초과");
+    return NextResponse.json(
+      { error: `AI 해석 사용 한도를 넘었습니다. ${formatRetryAfter(quota.retryAfterSec)} 후 다시 시도해 주세요.` },
+      { status: 429, headers: { "Retry-After": String(quota.retryAfterSec) } },
+    );
+  }
 
   try {
     const raw = await parseWithGemini(lines, baseDate, rangeDays);

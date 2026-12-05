@@ -8,7 +8,7 @@ import { computeSchedule } from "@/lib/analyzer";
 import type { ParseResponse } from "@/lib/schema";
 import { BASE_DATE, CASES } from "./cases";
 
-const BASE_URL = process.env.EVAL_URL ?? "https://schedule-finder-188281510231.asia-northeast3.run.app";
+const BASE_URL = process.env.EVAL_URL ?? "https://devfest-2026-afkathon.vercel.app";
 const GAP_MS = 3_500;
 const results: { id: string; ok: boolean; source: string; got: string; expected: string; ms: number }[] = [];
 
