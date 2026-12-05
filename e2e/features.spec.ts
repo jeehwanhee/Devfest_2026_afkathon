@@ -46,3 +46,17 @@ test("최소 인원 전원(5명) → 후보 없음 → [조건 완화]로 다시
   await page.getByRole("button", { name: /조건 완화/ }).click();
   await expect(page.getByText(/5명 중 \d+명 가능/).first()).toBeVisible();
 });
+
+test("조건 즉시 반영: 회의 길이 버튼 → 추천 회의 시간, 인원 입력 → 타이핑만으로 기준 변경", async ({ page }) => {
+  const calls = await analyze(page);
+  const bar = page.getByLabel("계산 조건");
+  const first = page.getByLabel("추천 1순위");
+  await expect(first).toContainText("추천 회의 19:00~20:00");
+  await bar.getByRole("button", { name: "30분", exact: true }).click();
+  await expect(first).toContainText("추천 회의 19:00~19:30");
+  await bar.getByRole("button", { name: "2시간", exact: true }).click();
+  await expect(first).toContainText("추천 회의 19:00~21:00");
+  await bar.getByPlaceholder("예: 3").fill("6"); // blur·Enter 없이
+  await expect(page.getByText("2시간 · 6명 이상").first()).toBeVisible();
+  expect(calls(), "조건 변경은 /api/parse 재호출 없음").toBe(1);
+});

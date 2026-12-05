@@ -56,7 +56,16 @@ export default function ConditionsBar({ value, total, onChange }: ConditionsBarP
               min={1}
               max={total}
               value={draft ?? value.minAttendees}
-              onChange={(event) => setDraft(event.target.value)}
+              onChange={(event) => {
+                // 유효한 숫자면 타이핑 즉시 반영, 빈칸·범위 밖은 입력 중으로 두고 blur 때 보정
+                const text = event.target.value;
+                const number = Number(text);
+                if (text.trim() && Number.isInteger(number) && number >= 1 && number <= total) {
+                  selectAttendees(number);
+                } else {
+                  setDraft(text);
+                }
+              }}
               onBlur={(event) => commit(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();

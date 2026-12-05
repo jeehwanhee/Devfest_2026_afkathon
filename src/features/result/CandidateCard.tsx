@@ -6,7 +6,7 @@ import { formatShort } from "@/lib/dates";
 import Badge from "@/components/ui/Badge";
 import CopyButton, { type CopyStatus } from "@/components/ui/CopyButton";
 import { buildAnnouncement } from "./announcement";
-import { resolveEvidenceLines } from "./formatters";
+import { describeMeetingSlot, formatMeetingDuration, resolveEvidenceLines } from "./formatters";
 import styles from "./ResultView.module.css";
 
 export interface CandidateCardProps {
@@ -38,6 +38,7 @@ export default function CandidateCard({
   shareUrl,
 }: CandidateCardProps) {
   const [copiedState, setCopiedState] = useState<{ status: Exclude<CopyStatus, "idle">; text: string } | null>(null);
+  const meetingSlot = minMinutes ? describeMeetingSlot(candidate.start, candidate.end, minMinutes) : null;
   const announcementText = buildAnnouncement({ candidate, title }, { shareUrl, minMinutes });
   const copyStatus: CopyStatus = copiedState?.text === announcementText ? copiedState.status : "idle";
 
@@ -69,6 +70,14 @@ export default function CandidateCard({
           {formatShort(candidate.date)} {candidate.start}~{candidate.end}
         </h2>
       </div>
+      {meetingSlot && minMinutes ? (
+        <p className={styles.meetingSlot} aria-live="polite">
+          추천 회의 <strong>{meetingSlot.start}~{meetingSlot.end}</strong> ({formatMeetingDuration(minMinutes)})
+          {meetingSlot.latestStart ? (
+            <span className="muted"> · {meetingSlot.latestStart}까지 늦춰 시작 가능</span>
+          ) : null}
+        </p>
+      ) : null}
 
       <p className={styles.countSummary}>
         <strong>

@@ -427,3 +427,8 @@
     width: 100%;
   }
 }
+
+.meetingSlot {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+}

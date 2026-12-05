@@ -129,3 +129,23 @@ export function summarizeSlots(slots: TimeSlot[], status: PersonStatus): string 
     .join(", ");
   return sorted.length > 3 ? `${preview} 외 ${sorted.length - 3}건` : preview;
 }
+
+export interface MeetingSlot {
+  start: string;
+  end: string;
+  /** 가능 구간이 회의 길이보다 길 때, 늦게 시작할 수 있는 마지막 시각 (같으면 null) */
+  latestStart: string | null;
+}
+
+function minutesToHhMm(total: number): string {
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** 가능 구간(start~end) 안에서 회의 길이(minMinutes)만큼의 추천 회의 시간 */
+export function describeMeetingSlot(start: string, end: string, minMinutes: number): MeetingSlot | null {
+  const s = hhMmToMinutes(start);
+  const e = hhMmToMinutes(end);
+  if (s === null || e === null || !(minMinutes > 0) || e - s < minMinutes) return null;
+  const latest = e - minMinutes;
+  return { start, end: minutesToHhMm(s + minMinutes), latestStart: latest > s ? minutesToHhMm(latest) : null };
+}
