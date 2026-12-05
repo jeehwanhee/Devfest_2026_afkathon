@@ -1,4 +1,4 @@
-DONE: 17:14 결과 화면 모바일 헤더 1줄·공지 길이 1줄 폴리싱 및 전체 테스트 54/54 + 로컬 E2E 8/8 통과 — 다음 task 대기
+DONE: 17:18 최종 배포 URL(Cloud Run) E2E 8/8(28.9초, 콘솔·모바일 에러 0) 최종 검증 완료 — 제출 준비 완료
 
 # Gkadudcks — 작업 현황
 
@@ -38,6 +38,7 @@ DONE: 17:14 결과 화면 모바일 헤더 1줄·공지 길이 1줄 폴리싱 �
   - `PersonEditorList` 모바일 헤더 1줄 좌우 정렬(`이름·상태` 좌 / `해석 수정` 우)로 세로 여백 최적화
   - 공지 문구 회의 길이 표기를 `(N시간 이상)`으로 간결화해 390px 모바일 1줄 맞춤
   - 로컬 프로덕션 `npm run typecheck`, `npm test` 54/54, `npm run build`, `npm.cmd run test:e2e` **8/8 통과** 확인 완료
+  - **17:17 최종 제출 직전 Cloud Run 배포 URL(`https://schedule-finder-188281510231.asia-northeast3.run.app`) `npm.cmd run test:e2e` 8/8 통과 (28.9초, 실제 Gemini AI)**: Core flow 3단계 9.8초(`[공지 문구 복사]` 15번째/총 28개, 콘솔·HTTP 에러 0), 모바일 390px 가로 넘침 0px, 해석 수정 재계산(AI 재호출 0), 조건부 분리, 2시간 유지, 빈 결과 `[조건 완화]`, 조건 즉시 반영, 단서 없는 입력 안내 전부 통과
 
 ## 공용 파일 / 타 팀원 요청
 - `jeehwanhee` · `wjdan6`: 최종 배포 URL에서 `Gkadudcks` 마감 점검(근거·수정 재계산·빈 결과 `[조건 완화]`·공지/리마인드 복사·375px/390px 모바일·E2E 6/6) 모두 에러 0건으로 통과 확인하고 [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md)에 반영 완료했습니다. (UI 동결 유지 중, 추가 수정 요청 시 즉시 대응 가능)
