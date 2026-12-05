@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀플·스터디 일정 확정기</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "Malgun Gothic", sans-serif; color: #14223c; background: #e9effa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1440px; margin: auto; }
+    section { display: grid; align-content: center; min-height: 88vh; padding: clamp(1.5rem, 6vh, 4.5rem) clamp(1.4rem, 7vw, 6rem); background: #f5f8ff; border-bottom: 1px solid #c7d5eb; word-break: keep-all; overflow-wrap: anywhere; }
+    section:first-child { min-height: 88vh; background: #14284d; color: #fff; }
+    h1, h2 { margin: 0 0 .6em; line-height: 1.18; letter-spacing: -.04em; }
+    h1 { font-size: clamp(2.6rem, 7.3vw, 6rem); max-width: 16ch; }
+    h2 { font-size: clamp(1.8rem, 4.6vw, 3.7rem); }
+    p, li { max-width: 56ch; font-size: clamp(1.05rem, 2.05vw, 1.7rem); line-height: 1.5; }
+    p { margin: 0 0 .85em; }
+    ol { margin: 0; padding-inline-start: 1.4em; }
+    li + li { margin-top: .62em; }
+    ol + p { margin-top: 1em; }
+    .subtitle { color: #d6e6ff; }
+    .metric { font-weight: 800; color: #2454aa; }
+    .note { font-size: clamp(.9rem, 1.55vw, 1.25rem); color: #455a79; }
+    @media print {
+      @page { size: landscape; margin: 0; }
+      section { min-height: 100vh; break-after: page; print-color-adjust: exact; }
+      section:last-child { break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="title">
+      <h1 id="title">팀플·스터디 일정 확정기</h1>
+      <p class="subtitle">단톡방 답장을 모아 회의 시간을 찾고, 바로 공지합니다.</p>
+    </section>
+    <section aria-labelledby="problem">
+      <h2 id="problem">조장이 모은 답장에는 조건이 붙습니다</h2>
+      <p>“7시 이후”, “8시까지만”, “아마 가능”. 답장이 이렇게 오면 일정 담당자가 사람마다 시간을 읽고 겹치는 구간을 찾아야 합니다.</p>
+      <p>카카오톡 투표와 When2meet은 참석자가 직접 시간을 입력하는 방식입니다. 답장이 이미 모였다면 일정 담당자 한 명이 그대로 가져와 계산할 수 있습니다.</p>
+      <p class="note">시간 조율을 어려움으로 꼽은 학생은 <a href="https://inews.ewha.ac.kr/news/articleView.html?idxno=7814">이대학보 2004년 조사</a>에서 85/203명(41.9%), <a href="https://swupress.swu.ac.kr/news/articleView.html?idxno=51">서울여대학보 2011년 복수응답 조사</a>에서 84/147명(57.1%)이었습니다.</p>
+    </section>
+    <section aria-labelledby="demo">
+      <h2 id="demo">예시 답장으로 바로 확인</h2>
+      <ol>
+        <li><strong>예시 데이터로 체험하기</strong>를 누르면 답장 6명분이 입력됩니다.</li>
+        <li><strong>가능한 시간 찾기</strong>를 누르면 첫 카드에서 목요일 19:00~21:00, 6명 중 6명 가능과 원문 근거를 확인할 수 있습니다.</li>
+        <li><strong>공지 문구 복사</strong>를 누르면 복사 표시와 단톡에 붙여넣을 문구가 나옵니다.</li>
+      </ol>
+      <p class="note">브라우저에서 계정, 설치, 개인 API 키 없이 체험할 수 있습니다.</p>
+    </section>
+    <section aria-labelledby="review">
+      <h2 id="review">늦게 온 답장도 화면에서 반영</h2>
+      <p>Gemini가 답장을 해석하고 계산 엔진이 회의 시간을 추천합니다. 원문 줄 번호를 보고 사람별 해석을 고칠 수 있습니다.</p>
+      <p>동아리 총무 과제에서는 미응답자 1명의 시간을 추가하자 참석 가능 인원이 <span class="metric">6/7명 → 7/7명</span>으로 바뀌었습니다. 수정 과정에서 파싱 API를 추가로 호출하지 않았습니다.</p>
+      <p class="note">가상 인터뷰에서 만든 과제를 실제 배포 사이트의 375px 화면에서 Edge 자동화로 재현했습니다.</p>
+    </section>
+    <section aria-labelledby="evidence">
+      <h2 id="evidence">가상 과제 3건을 배포 사이트에서 검증</h2>
+      <p>팀플과 스터디의 6인 과제에서 정답인 60분 구간을 추천했고, 동아리 과제에서는 미응답자 확인과 수정 후 재계산을 확인했습니다.</p>
+      <p>6인 과제 두 건에서 개별 시각 재입력은 각각 <span class="metric">표 12칸 · 서비스 0칸</span>이었습니다. 서비스에서는 답장 전체를 한 번 붙여넣었습니다.</p>
+      <p>첫 추천까지 각각 <span class="metric">3.1초</span>가 걸렸습니다. 별도 고정 사례에서 1순위의 날짜·시작 시각·확정 가능 인원은 서비스 <span class="metric">12/12</span>, Gemini 직접 질문 <span class="metric">30/36</span>회 일치했습니다.</p>
+      <p class="note">12월 5일 Cloud Run 배포 검증. 서비스 사례당 1회, Gemini 직접 질문 사례당 3회. 서비스 API 평균 응답 3.9초는 브라우저 측정과 별개입니다.</p>
+    </section>
+  </main>
+</body>
+</html>
