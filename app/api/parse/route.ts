@@ -9,6 +9,7 @@ import { isLlmConfigured, parseWithGemini } from "@/lib/gemini";
 import { todayInSeoul } from "@/lib/dates";
 import { checkRateLimit, clientKey } from "@/lib/rateLimit";
 import { findPreset } from "@/data/samples/presets";
+import { fillFromUnavailableOnly } from "@/lib/unavailableOnly";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,7 +73,12 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   try {
     const raw = await parseWithGemini(lines, baseDate, rangeDays);
-    const { people, warnings } = verifyPeople(raw, lines.length, baseDate, lines);
+    const verified = verifyPeople(raw, lines.length, baseDate, lines);
+    // "불가: 화 11~15" 처럼 불가만 적은 사람 → 언급된 날짜의 나머지 시간을 가능으로 (화면에 근거 표시)
+    const { people, filledNames } = fillFromUnavailableOnly(verified.people);
+    const warnings = filledNames.length
+      ? [...verified.warnings, `불가 시간만 적은 ${filledNames.length}명(${filledNames.join(", ")})은 적지 않은 시간(09:00~23:00)을 가능으로 계산했습니다. 다르면 '해석 수정'에서 고칠 수 있어요.`]
+      : verified.warnings;
     if (people.length === 0) return preset ? fallback("답장에서 사람을 찾지 못함") : noTimes();
     const response: ParseResponse = {
       people: addNoReplyMembers(people, members),
