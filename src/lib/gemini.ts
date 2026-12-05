@@ -3,13 +3,33 @@
  * - GEMINI_API_KEY 또는 Vertex AI(GOOGLE_CLOUD_PROJECT + ADC) 중 설정된 쪽 사용
  * - thinkingBudget 0, 타임아웃 15초, 1회 재시도
  */
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type, type ThinkingConfig } from "@google/genai";
 import { LlmOutputSchema } from "./parseValidation";
 import type { IsoDate, ParsedPerson } from "./schema";
 import { addDays, nextMonday, weekdayKo } from "./dates";
 
 const TIMEOUT_MS = 15_000;
 const MAX_ATTEMPTS = 2;
+/** 앞에서부터 시도, 404(모델 없음)이면 다음 모델로. GEMINI_MODEL 로 덮어쓰기 가능(쉼표 구분) */
+const DEFAULT_MODELS = "gemini-3-flash-preview,gemini-3-flash,gemini-flash-latest,gemini-2.5-flash";
+
+/** 동작 확인된 모델을 기억해 다음 요청부터 바로 사용 */
+let workingModel: string | null = null;
+
+function modelCandidates(): string[] {
+  const list = (process.env.GEMINI_MODEL || DEFAULT_MODELS).split(",").map((m) => m.trim()).filter(Boolean);
+  return workingModel ? [workingModel, ...list.filter((m) => m !== workingModel)] : list;
+}
+
+function thinkingFor(model: string): ThinkingConfig {
+  // Gemini 3 계열은 thinkingLevel, 2.5 계열은 thinkingBudget 0 으로 지연 최소화
+  return model.startsWith("gemini-3") ? { thinkingLevel: ThinkingLevel.MINIMAL } : { thinkingBudget: 0 };
+}
+
+function isModelNotFound(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error);
+  return /404|NOT_FOUND|was not found/.test(msg);
+}
 
 let client: GoogleGenAI | null | undefined;
 
@@ -101,30 +121,34 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 export async function parseWithGemini(lines: string[], baseDate: IsoDate, rangeDays: number): Promise<ParsedPerson[]> {
   const ai = getClient();
   if (!ai) throw new Error("LLM 미설정");
-  const model = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
   const prompt = buildPrompt(lines, baseDate, rangeDays);
 
   let lastError: unknown;
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    try {
-      const res = await withTimeout(
-        ai.models.generateContent({
-          model,
-          contents: prompt,
-          config: {
-            temperature: 0,
-            responseMimeType: "application/json",
-            responseSchema: RESPONSE_SCHEMA,
-            thinkingConfig: { thinkingBudget: 0 },
-          },
-        }),
-        TIMEOUT_MS,
-      );
-      const parsed = LlmOutputSchema.parse(JSON.parse(res.text ?? ""));
-      return parsed.people;
-    } catch (error: unknown) {
-      lastError = error;
+  for (const model of modelCandidates()) {
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      try {
+        const res = await withTimeout(
+          ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              temperature: 0,
+              responseMimeType: "application/json",
+              responseSchema: RESPONSE_SCHEMA,
+              thinkingConfig: thinkingFor(model),
+            },
+          }),
+          TIMEOUT_MS,
+        );
+        const parsed = LlmOutputSchema.parse(JSON.parse(res.text ?? ""));
+        workingModel = model;
+        return parsed.people;
+      } catch (error: unknown) {
+        lastError = error;
+        if (isModelNotFound(error)) break; // 다음 모델로
+      }
     }
+    if (!isModelNotFound(lastError)) break; // 모델은 있는데 실패 → 더 바꿔도 의미 없음
   }
   throw lastError instanceof Error ? lastError : new Error("Gemini 호출 실패");
 }

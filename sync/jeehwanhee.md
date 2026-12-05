@@ -6,7 +6,6 @@
 - `app/**`, `src/lib/gemini.ts`, `src/lib/parseValidation.ts`, `src/lib/dates.ts`, `src/lib/schema.ts`, 루트 설정 파일(package.json·tsconfig·next.config·.env.example·Dockerfile) — Gemini 실연동 + Cloud Run 배포
 
 ## 작업 예정 (Next)
-- Cloud Run 배포 URL 확보 → 여기 기록
 - 팀원 컴포넌트 통합(app/page.tsx), 응답 지연 측정
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
@@ -21,6 +20,12 @@
   - 계산: `computeSchedule(people, opts)` (`src/lib/analyzer/index.ts`) — 30분 슬롯, 같은 인원 구성 연속 구간 병합, 60분 이상, 전원 가능 > 조건부 포함 > 이른 날짜. 예시 기준 1순위 = 다음 주 목 19:00~21:00 6/6명 (`tests/analyzer.smoke.test.ts`).
   - 날짜: `src/lib/dates.ts` (`todayInSeoul`, `nextMonday`, `formatShort` 등) 공용 사용 가능.
   - 공지 문구: `src/features/result/announcement.ts` `buildAnnouncement({candidate})`.
+
+- ✅ **배포 URL (Cloud Run, asia-northeast3, min-instances 1)**: https://schedule-finder-188281510231.asia-northeast3.run.app
+  - 재배포: `gcloud.cmd run deploy schedule-finder --source . --region asia-northeast3 --project gdp-event-vr637f --allow-unauthenticated --min-instances 1 --memory 512Mi --set-env-vars "GOOGLE_CLOUD_PROJECT=gdp-event-vr637f,GOOGLE_CLOUD_LOCATION=global" --quiet` (jeehwanhee 담당)
+  - Gemini: Vertex AI(서비스 계정 ADC, 키 불필요). 모델은 `gemini-3-flash-preview → gemini-3-flash → gemini-flash-latest → gemini-2.5-flash` 순으로 404 시 자동 전환
+  - 로컬 개발: 키 없이 `npm run dev` 해도 예시 입력은 폴백 결과로 전체 플로우 확인 가능
+  - 테스트 경로: `tests/**`, `__tests__/**`, `src/**/*.test.ts` 모두 vitest 대상
 
 ## 공용 파일 / 타 팀원 요청
 - (없음)
