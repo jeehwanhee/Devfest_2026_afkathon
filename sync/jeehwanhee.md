@@ -9,7 +9,7 @@
 - (프로젝트 주제/스택 확정 후 초기 스캐폴딩 진행)
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
-- [AGENTS.md](../AGENTS.md), [HACKATHON_RULES.md](../HACKATHON_RULES.md), [.gitignore](../.gitignore), `sync/*.md` 초기 세팅 완료
+- [AGENTS.md](../AGENTS.md), [HACKATHON_RULES.md](../HACKATHON_RULES.md), [STRATEGY.md](../STRATEGY.md), [.gitignore](../.gitignore), `sync/*.md` 초기 세팅 완료
 
 ## 공용 파일 / 타 팀원 요청
 - (없음)
