@@ -80,6 +80,9 @@ function shiftWeekdayOnlyToNextWeek(slots: TimeSlot[], evidenceLines: number[], 
   const evidence = evidenceLines.map((n) => lines[n - 1] ?? "").join(" ");
   // 본인 줄에 요일 표현이 없으면(예: '2시~6시 가능') 질문 맥락(오늘 등)을 따른 AI 해석을 그대로 둔다
   if (THIS_WEEK_HINT.test(evidence) || !WEEKDAY_HINT.test(evidence)) return slots;
+  // 대화 전체가 '오늘/내일/이번 주' 맥락이고 '다음 주' 언급이 없으면 이번 주 해석을 존중
+  const all = lines.join(" ");
+  if (/오늘|내일|모레|이번\s*주|금주/.test(all) && !/다음\s*주|차주/.test(all)) return slots;
   return slots.map((s) => (s.date < weekStart ? { ...s, date: addDays(s.date, 7) } : s));
 }
 

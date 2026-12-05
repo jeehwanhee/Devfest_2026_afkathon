@@ -58,3 +58,20 @@ describe("요일 표현이 없는 답장은 보정하지 않는다 (Gkadudcks �
     expect(verifyPeople(input, 1, BASE, lines).people[0].slots[0].date).toBe("2026-12-06");
   });
 });
+
+describe("대화 전체가 '오늘/이번 주' 맥락이면 보정하지 않는다", () => {
+  it("질문 줄에 '오늘'이 있고 '다음 주' 언급이 없으면 '토요일 2~6시'도 오늘 유지", () => {
+    const people: ParsedPerson[] = [
+      { name: "영찬", status: "confirmed", slots: [{ date: "2026-12-06", start: "14:00", end: "18:00", kind: "available" }], evidenceLines: [2], summary: "" },
+    ];
+    const lines = ["[허정무] 다들 오늘 내일 몇시에 시간 되시나요", "[영찬] 일요일 2시~6시 가능"];
+    expect(verifyPeople(people, 2, BASE, lines).people[0].slots[0].date).toBe("2026-12-06");
+  });
+  it("'다음 주' 언급이 함께 있으면 기존대로 다음 주로 보정", () => {
+    const people: ParsedPerson[] = [
+      { name: "영찬", status: "confirmed", slots: [{ date: "2026-12-06", start: "14:00", end: "18:00", kind: "available" }], evidenceLines: [2], summary: "" },
+    ];
+    const lines = ["[허정무] 오늘 공지: 다음 주 회의 언제 돼?", "[영찬] 일요일 2시~6시 가능"];
+    expect(verifyPeople(people, 2, BASE, lines).people[0].slots[0].date).toBe("2026-12-13");
+  });
+});
