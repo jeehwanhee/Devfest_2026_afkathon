@@ -1,4 +1,4 @@
-DONE: 17:49 신규 케이스('오늘'·25번 7명 불가 전용) 실검증 + 주간 요약 표 시간순 정렬·이름열 1줄 고정 및 로컬 E2E 8/8 통과 — 제출 준비 완료
+DONE: 17:56 외부 대학생 10명 인터뷰·선택 체험 사례를 USER_TEST·SUBMISSION_DRAFT·HTML 슬라이드 전체 반영 및 25/25 숫자 통일 완료
 
 # Gkadudcks — 작업 현황
 
@@ -45,6 +45,10 @@ DONE: 17:49 신규 케이스('오늘'·25번 7명 불가 전용) 실검증 + 주
     - 배포 `rev 00018`에서 375px 모바일 실검증: '오늘' 3인 단톡(`12/5(토) 16:00~18:00`, 경고 0, 에러 0, overflow 0) 및 25번 7명 불가 전용 사례(`12/8(화) 20:00~23:00`, 7/7명, 에러 0, overflow 0) 통과 확인
     - 실스크린샷 점검으로 발견한 주간 요약 표 2건 수정: ① 각 날짜 셀 슬롯을 `compareTimeSlots`로 시간순 정렬(`불가 11~15`보다 `가능 09~11`이 먼저 보이도록) ② 이름 열 `white-space: nowrap` + `position: sticky; left: 0` 적용해 `함영\n찬`·`권민\n재` 줄바꿈 해소 및 가로 스크롤 시 이름 고정
     - `npm run typecheck`, `npm test` **63/63**, `npm run build`, 로컬 프로덕션 `npm.cmd run test:e2e` **8/8 통과**
+  - **17:56 외부 대학생 10명 인터뷰·선택 체험 사례 전체 산출물 반영 (사람 지시)**:
+    - [docs/USER_TEST.md](../docs/USER_TEST.md): 외부 10명 원본 표 및 집계(9/10명 조율, 전체 중앙값 주 1.25회·조율자 9명 주 1.5회, 최근 1회 수작업 회고 10~35분·중앙값 20분, 선택 체험 10/10 성공·5~9초·중앙값 6.5초)
+    - [docs/SUBMISSION_DRAFT.md](../docs/SUBMISSION_DRAFT.md): 기획안·발표 스크립트에 외부 10명 근거 및 빈도 기반 C3(주 15~18칸, 주 약 13.7~16.4분 / 16주 약 3.7~4.4시간) 반영
+    - [docs/CLOBAS0_SUBMISSION_SLIDES.html](../docs/CLOBAS0_SUBMISSION_SLIDES.html): 외부 10명 슬라이드·C3·25/25 대 63/75(API 평균 2.9초) 숫자 기획안과 100% 통일
 
 ## 공용 파일 / 타 팀원 요청
 - `jeehwanhee` · `wjdan6` · `Clobas0`:
