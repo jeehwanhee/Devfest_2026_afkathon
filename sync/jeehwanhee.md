@@ -24,7 +24,7 @@
 - ✅ **배포 URL (Cloud Run, asia-northeast3, min-instances 1)**: https://schedule-finder-188281510231.asia-northeast3.run.app
   - 재배포: `gcloud.cmd run deploy schedule-finder --source . --region asia-northeast3 --project gdp-event-vr637f --allow-unauthenticated --min-instances 1 --memory 512Mi --set-env-vars "GOOGLE_CLOUD_PROJECT=gdp-event-vr637f,GOOGLE_CLOUD_LOCATION=global" --quiet` (jeehwanhee 담당)
   - Gemini: Vertex AI(서비스 계정 ADC, 키 불필요). 모델은 `gemini-3-flash-preview → gemini-3-flash → gemini-flash-latest → gemini-2.5-flash` 순으로 404 시 자동 전환
-  - 실측(2026-12-05, 예시 6명, 5회): 4.8~6.2초, 5/5 `source:"llm"` · `/api/parse` IP당 분당 20회 제한(429)
+  - 실측(2026-12-05, 예시 6명, 5회): 4.8~6.2초, 5/5 `source:"llm"` · `/api/parse` IP당 분당 60회 제한(429)
   - 로컬 개발: 키 없이 `npm run dev` 해도 예시 입력은 폴백 결과로 전체 플로우 확인 가능
   - 테스트 경로: `tests/**`, `__tests__/**`, `src/**/*.test.ts` 모두 vitest 대상
 
@@ -43,6 +43,8 @@
 
 - ✅ **정확도 평가** (`npm run eval`, 결과 `docs/EVAL_RESULTS.md` 자동 생성): 정답 고정 단톡 10건 → 배포 API 1순위 정답률 **9/10 → 10/10**(rev 00007), 10/10 실제 AI 응답, 평균 2.7초. 수정 내용: 요일만 쓴 답장은 다음 주로 해석, 과거 날짜 슬롯 제거
 - ✅ 배포 rev 00007: E2E 3/3 통과(완주 6.7초)
+
+- ✅ 현장 실측 예시 A·B를 배포 서비스에 넣어 진행자 정답표와 일치 확인 (정확도 평가 12/12). 레이트 리밋 분당 60회로 상향(현장 공용 와이파이 대비)
 
 ## 공용 파일 / 타 팀원 요청
 - (없음)
