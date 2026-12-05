@@ -1,101 +1,188 @@
 "use client";
 /**
- * 결과 화면 (초기 작성: jeehwanhee · 소유: Gkadudcks)
+ * 결과 화면 (소유: Gkadudcks)
  * 계약: ResultViewProps (src/lib/schema.ts) — default export 유지
+ *
+ * 포함 기능:
+ * - 추천 시간 Top 3 세로 카드 (확정/조건부/불가/확인 필요 + 사람별 [Lxxx] 원문 근거 + 공지 문구 복사)
+ * - 미확정·상충 응답 분리 패널 + 확인 리마인드 문구 복사
+ * - 사람별 해석 검수 및 인라인 수정 (onEditPerson → LLM 재호출 없이 즉시 재계산)
+ * - 접이식 원문 답장 줄 번호 대조 & 주간 요약 표
  */
-import { useState } from "react";
-import type { Candidate, ResultViewProps } from "@/lib/schema";
-import { formatShort } from "@/lib/dates";
-import { buildAnnouncement } from "./announcement";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ParsedPerson, ResultViewProps } from "@/lib/schema";
+import Badge from "@/components/ui/Badge";
+import CandidateCard from "./CandidateCard";
+import UnresolvedPanel from "./UnresolvedPanel";
+import PersonEditorList from "./PersonEditorList";
+import TranscriptDrawer from "./TranscriptDrawer";
+import WeeklySummaryDrawer from "./WeeklySummaryDrawer";
+import styles from "./ResultView.module.css";
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      return ok;
-    } catch {
-      return false;
+export default function ResultView({ parse, result, onEditPerson }: ResultViewProps) {
+  const [meetingTitle, setMeetingTitle] = useState("팀플 회의");
+  const [editingName, setEditingName] = useState<string | null>(null);
+  const [recalcNotice, setRecalcNotice] = useState<string | null>(null);
+  const [showTranscript, setShowTranscript] = useState(false);
+  const [showWeekly, setShowWeekly] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | undefined>(undefined);
+  const editorSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location?.origin) {
+      setShareUrl(window.location.origin);
     }
-  }
-}
+  }, []);
 
-function CandidateCard({ c, rank, parse }: { c: Candidate; rank: number; parse: ResultViewProps["parse"] }) {
-  const [copied, setCopied] = useState<"idle" | "done" | "manual">("idle");
-  const text = buildAnnouncement({ candidate: c });
-  const evidence = parse.people.filter((p) => c.availableNames.includes(p.name) || c.conditionalNames.includes(p.name));
+  useEffect(() => {
+    setEditingName(null);
+    setRecalcNotice(null);
+  }, [parse.lines]);
+
+  const conflictNames = useMemo(
+    () => new Set(result.unresolved.conflicts.map((conflict) => conflict.name)),
+    [result.unresolved.conflicts],
+  );
+
+  const { highlightedLines, highlightLabel } = useMemo(() => {
+    if (editingName) {
+      const target = parse.people.find((person) => person.name === editingName);
+      return {
+        highlightedLines: new Set(target?.evidenceLines ?? []),
+        highlightLabel: editingName,
+      };
+    }
+    if (result.unresolved.conflicts.length > 0) {
+      const conflictLines = new Set<number>();
+      for (const conflict of result.unresolved.conflicts) {
+        for (const line of conflict.lines) conflictLines.add(line);
+      }
+      return {
+        highlightedLines: conflictLines,
+        highlightLabel: "상충 응답",
+      };
+    }
+    return { highlightedLines: new Set<number>(), highlightLabel: undefined };
+  }, [editingName, parse.people, result.unresolved.conflicts]);
+
+  function handleStartEdit(name: string) {
+    setEditingName(name);
+    editorSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function handleEditPerson(updated: ParsedPerson) {
+    onEditPerson(updated);
+    setRecalcNotice(`${updated.name}님의 해석을 반영해 추천 시간을 다시 계산했습니다.`);
+  }
 
   return (
-    <article className="card" aria-label={`추천 ${rank}순위`}>
-      <div className="row">
-        <span className="badge">{rank}순위</span>
-        <h2 style={{ margin: 0 }}>
-          {formatShort(c.date)} {c.start}~{c.end}
-        </h2>
+    <section className={styles.root} aria-label="추천 결과">
+      <div className={styles.topBar}>
+        {parse.source === "fallback" ? (
+          <Badge tone="warn">예시 결과 (AI 응답 대신 사전 검증된 해석을 표시 중)</Badge>
+        ) : (
+          <Badge tone="ok">AI 해석 + 코드 교집합 계산 완료</Badge>
+        )}
+        <span className="muted">기준일 {parse.baseDate} · {parse.people.length}명 분석</span>
       </div>
-      <p>
-        <strong>
-          {c.total}명 중 {c.availableNames.length}명 가능
-        </strong>
-        {c.conditionalNames.length ? <span className="badge warn"> 조건부 {c.conditionalNames.join(", ")}</span> : null}
-        {c.unavailableNames.length ? <span className="badge bad"> 불가 {c.unavailableNames.join(", ")}</span> : null}
-      </p>
-      <ul className="muted">
-        {evidence.map((p) => (
-          <li key={p.name}>
-            {p.name} — {p.summary}{" "}
-            {p.evidenceLines.map((n) => (
-              <span key={n}>
-                [L{String(n).padStart(3, "0")}] “{parse.lines[n - 1]}”
-              </span>
+
+      {parse.warnings.length > 0 ? (
+        <div className={styles.warningBox} role="status">
+          <strong>검증 안내 ({parse.warnings.length}건)</strong>
+          <ul className={styles.warningList}>
+            {parse.warnings.map((warning, index) => (
+              <li key={`${warning}-${index}`}>{warning}</li>
             ))}
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        className={rank === 1 ? "primary" : undefined}
-        onClick={async () => setCopied((await copyText(text)) ? "done" : "manual")}
-      >
-        공지 문구 복사
-      </button>
-      {copied !== "idle" ? (
-        <div role="status">
-          <p className="badge ok">{copied === "done" ? "복사됨" : "복사됨 — 자동 복사가 막혀 있어 아래 문구를 길게 눌러 복사하세요"}</p>
-          <pre className="announce">{text}</pre>
+          </ul>
         </div>
       ) : null}
-    </article>
-  );
-}
 
-export default function ResultView({ parse, result }: ResultViewProps) {
-  return (
-    <section aria-label="추천 결과">
-      {parse.source === "fallback" ? (
-        <p className="badge warn">예시 결과 (AI 응답 대신 사전 검증된 해석을 표시 중)</p>
-      ) : (
-        <p className="badge ok">AI 해석 + 코드 계산</p>
-      )}
+      {recalcNotice ? (
+        <p className={styles.noticeBanner} role="status">
+          {recalcNotice}
+        </p>
+      ) : null}
+
+      <div className={styles.titleRow}>
+        <span className={styles.titleLabel}>회의 이름</span>
+        <input
+          type="text"
+          className={styles.titleInput}
+          value={meetingTitle}
+          onChange={(e) => setMeetingTitle(e.target.value)}
+          placeholder="회의 제목 입력 (기본: 팀플 회의)"
+          aria-label="회의 제목"
+        />
+      </div>
+
       {result.candidates.length === 0 ? (
-        <p className="card">겹치는 시간이 없습니다. 사람별 해석을 확인해 주세요.</p>
-      ) : (
-        result.candidates.map((c, i) => <CandidateCard key={`${c.date}-${c.start}`} c={c} rank={i + 1} parse={parse} />)
-      )}
-      {result.unresolved.conditional.length || result.unresolved.unparsed.length || result.unresolved.noReply.length ? (
-        <div className="card">
-          <h2>확인이 필요한 사람</h2>
-          {result.unresolved.conditional.length ? <p>조건부: {result.unresolved.conditional.join(", ")}</p> : null}
-          {result.unresolved.unparsed.length ? <p>해석 불가: {result.unresolved.unparsed.join(", ")}</p> : null}
-          {result.unresolved.noReply.length ? <p>답장 없음: {result.unresolved.noReply.join(", ")}</p> : null}
+        <div className="card" role="status">
+          <h2>겹치는 회의 시간이 없습니다</h2>
+          <p className="muted" style={{ margin: 0 }}>
+            아래 ‘확인이 필요한 사람’ 또는 ‘사람별 해석 검수 · 수정’에서 시간대를 조정하면 즉시 다시 계산됩니다.
+          </p>
         </div>
+      ) : (
+        result.candidates.map((candidate, index) => (
+          <CandidateCard
+            key={`${candidate.date}-${candidate.start}-${candidate.end}`}
+            candidate={candidate}
+            rank={index + 1}
+            people={parse.people}
+            lines={parse.lines}
+            title={meetingTitle}
+            shareUrl={shareUrl}
+          />
+        ))
+      )}
+
+      <UnresolvedPanel
+        unresolved={result.unresolved}
+        people={parse.people}
+        lines={parse.lines}
+        title={meetingTitle}
+        shareUrl={shareUrl}
+        onStartEdit={handleStartEdit}
+      />
+
+      <div ref={editorSectionRef}>
+        <PersonEditorList
+          people={parse.people}
+          lines={parse.lines}
+          baseDate={parse.baseDate}
+          rangeDays={parse.rangeDays}
+          conflictNames={conflictNames}
+          editingName={editingName}
+          onSelectEdit={setEditingName}
+          onEditPerson={handleEditPerson}
+        />
+      </div>
+
+      <div className={styles.drawerControls}>
+        <button type="button" onClick={() => setShowTranscript((prev) => !prev)}>
+          {showTranscript
+            ? "원문 답장 줄 번호 접기"
+            : `원문 답장 줄 번호 보기 (${parse.lines.length}줄)`}
+        </button>
+        <button type="button" onClick={() => setShowWeekly((prev) => !prev)}>
+          {showWeekly ? "주간 응답 요약 표 접기" : "주간 응답 요약 표 보기"}
+        </button>
+      </div>
+
+      {showTranscript ? (
+        <TranscriptDrawer
+          lines={parse.lines}
+          highlightedLines={highlightedLines}
+          highlightLabel={highlightLabel}
+        />
+      ) : null}
+
+      {showWeekly ? (
+        <WeeklySummaryDrawer
+          people={parse.people}
+          baseDate={parse.baseDate}
+          rangeDays={parse.rangeDays}
+        />
       ) : null}
     </section>
   );
