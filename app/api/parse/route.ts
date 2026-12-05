@@ -7,6 +7,7 @@ import type { ParseResponse } from "@/lib/schema";
 import { ParseRequestSchema, addNoReplyMembers, verifyPeople } from "@/lib/parseValidation";
 import { isLlmConfigured, parseWithGemini } from "@/lib/gemini";
 import { todayInSeoul } from "@/lib/dates";
+import { checkRateLimit, clientKey } from "@/lib/rateLimit";
 import { TEAM_PROJECT_PRESET, buildTeamProjectFallback } from "@/data/presets";
 
 export const runtime = "nodejs";
@@ -23,6 +24,14 @@ function isPresetInput(messages: string): boolean {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const limit = checkRateLimit(clientKey(request));
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `요청이 너무 많습니다. ${limit.retryAfterSec}초 후 다시 시도해 주세요.` },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
