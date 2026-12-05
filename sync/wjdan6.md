@@ -3,7 +3,8 @@ DONE: 18:00 연장, 조장 인터뷰 근거, 첫 공유 그룹과 담당자를 �
 # wjdan6 — 작업 현황
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
-- (없음)
+- `src/features/result/announcement.ts`, `src/features/result/resultHelpers.test.ts` — 확정 공지의 시작·종료 시각을 추천 회의와 일치시키는 수정
+- `docs/SUBMISSION_DRAFT.md` — 실제 단톡 사례의 측정 범위와 발표 문구 대조
 
 ## 작업 예정 (Next)
 - 최종 기획안은 `docs/SUBMISSION_DRAFT.md`에서 복사한다. 내부 제출 목표는 17:55다.
