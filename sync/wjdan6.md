@@ -1,7 +1,7 @@
 # wjdan6 — 작업 현황
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
-- (없음)
+- `src/lib/analyzer/index.ts`, `tests/analyzer.test.ts` — 상충 시간과 근거 줄 정밀화
 
 ## 작업 예정 (Next)
 - 현장 실측값을 `docs/USER_TEST.md`에 기록하고 기획안·스크립트·HTML 발표자료에 반영
