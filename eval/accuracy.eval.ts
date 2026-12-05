@@ -54,7 +54,9 @@ describe("정확도 평가 (실제 AI 해석)", () => {
     ].join("\n");
     const OUT = "docs/EVAL_RESULTS.md";
     const prev = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
-    const historyAt = prev.indexOf("## 개선 이력");
+    // 대조군·개선 이력 섹션은 보존 (가장 먼저 나오는 쪽부터 끝까지)
+    const keep = ["## 대조군", "## 개선 이력"].map((h) => prev.indexOf(h)).filter((i) => i >= 0);
+    const historyAt = keep.length ? Math.min(...keep) : -1;
     const history = historyAt >= 0 ? `\n${prev.slice(historyAt)}` : "";
     writeFileSync(OUT, md + history, "utf8"); // 수기 개선 이력은 보존
     expect(results.length).toBe(CASES.length);
