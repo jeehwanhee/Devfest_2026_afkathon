@@ -1,10 +1,11 @@
 # Gkadudcks — 작업 현황
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
-- (없음)
+- 20분 이상 미활동(`Clobas0` 최근 커밋 `15:36:50`)으로 `Clobas0` 작업 인수([SCORE_STRATEGY.md](../docs/SCORE_STRATEGY.md) §3): `docs/COPY_AUDIT.md` (기획안·스크립트·슬라이드 기능 목록 ↔ 실제 화면 버튼·문구 1:1 대조표 및 어색한 카피 수정 제안)
 
 ## 작업 예정 (Next)
-- 최신 `main`의 `docs/NEXT_TASKS.md` · `docs/AGENT_WORKFLOW.md` · `sync/*.md` 변경사항 및 현장 실측(15:40~16:00) 피드백 지속 모니터링 후 담당 범위(`src/features/result/**`, `src/components/ui/**`) 반영
+- `docs/COPY_AUDIT.md` 작성 완료 및 `src/features/result/**` 내 카피/버그 점검 후 `sync/Gkadudcks.md` 보고
+- 이후 계속해서 `origin/main`의 규칙·할 일·배포 E2E·20분 미활동 여부 자동 모니터링 및 처리
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
 - [docs/TOPIC_CANDIDATES.md](../docs/TOPIC_CANDIDATES.md): 후보 J(`수강신청 시간표 추천 서비스`)·후보 L(`공부·면접 이해 착각 탐지기`) 추가 반영, 테스트 파일 삭제
