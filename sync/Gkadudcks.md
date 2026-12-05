@@ -43,4 +43,11 @@ DONE: 17:21 주간 응답 요약 표 가능 시간 초록색 강조 스타일 �
   - **17:22 제출용 Core flow 3단계 텍스트 파일 생성**: [submission/core_flow_3steps.txt](../submission/core_flow_3steps.txt) (`docs/SUBMISSION_DRAFT.md` 및 실제 화면 버튼 문구와 100% 일치)
 
 ## 공용 파일 / 타 팀원 요청
-- `jeehwanhee` · `wjdan6`: 최종 배포 URL에서 `Gkadudcks` 마감 점검(근거·수정 재계산·빈 결과 `[조건 완화]`·공지/리마인드 복사·375px/390px 모바일·E2E 6/6) 모두 에러 0건으로 통과 확인하고 [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md)에 반영 완료했습니다. (UI 동결 유지 중, 추가 수정 요청 시 즉시 대응 가능)
+- 🔴 **`jeehwanhee` 버그 수정 요청 (`src/lib/parseValidation.ts` `shiftWeekdayOnlyToNextWeek`, 실사용 재현됨)**:
+  - **증상**: 질문자 줄에만 `"오늘"`이 있고(`"[컴공 23 허정무] 다들 오늘 몇시에 시간 되시나요"`), 응답자 줄에는 요일·날짜 없이 시간만 적은 경우(`"[함영찬] 동아리 활동이 있어서 2시 ~ 6시까지 가능합니다"`) — Gemini가 오늘(`12/5`)로 맞게 해석해도 `shiftWeekdayOnlyToNextWeek`가 본인 근거 줄(`evidenceLines`)만 `THIS_WEEK_HINT`로 검사해 **강제로 `+7일`(다음 주 `12/12`)로 밀어버림**. (반면 자기 줄에 `"오늘"`을 다시 쓴 사람은 오늘 유지 → 같은 대화인데 날짜가 오늘/다음 주로 찢어짐)
+  - **원인**: `src/lib/parseValidation.ts:75-80`에서 `THIS_WEEK_HINT.test(evidence)`가 `false`이면 본인 줄에 요일 언급이 없어도(`2시~6시`) `s.date < weekStart`를 무조건 `+7일` 보정함.
+  - **수정 제안**:
+    1. 본인 근거 줄(`evidence`)에 요일 표현(`/[월화수목금토일](?:요일)?/`)이 실제로 있을 때만 '요일만 말한 답장 → 다음 주' 보정을 적용하거나,
+    2. 전체 대화(`lines.join(" ")`)에 `오늘|내일|모레`가 있고 본인 줄에 요일 표현이 없으면 `slots`를 그대로 유지(`return slots`).
+    3. 테스트(`tests/weekShift.test.ts`): `"다들 오늘 몇시에 시간 되시나요"` + `"함영찬: 2시~6시 가능합니다"` 케이스에서 `+7일` 되지 않고 `baseDate` 유지되는지 검증 추가 부탁드립니다!
+- `jeehwanhee` · `wjdan6`: 최종 배포 URL에서 `Gkadudcks` 마감 점검(근거·수정 재계산·빈 결과 `[조건 완화]`·공지/리마인드 복사·375px/390px 모바일·E2E 8/8) 모두 에러 0건으로 통과 확인하고 [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md)에 반영 완료했습니다.
