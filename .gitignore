@@ -26,3 +26,8 @@ venv/
 .DS_Store
 Thumbs.db
 *.log
+
+# Next
+next-env.d.ts
+*.tsbuildinfo
+coverage/
