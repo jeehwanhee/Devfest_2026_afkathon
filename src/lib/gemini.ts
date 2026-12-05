@@ -11,7 +11,8 @@ import { addDays, nextMonday, weekdayKo } from "./dates";
 const TIMEOUT_MS = 15_000;
 const MAX_ATTEMPTS = 2;
 /** 앞에서부터 시도, 404(모델 없음)이면 다음 모델로. GEMINI_MODEL 로 덮어쓰기 가능(쉼표 구분) */
-const DEFAULT_MODELS = "gemini-3-flash-preview,gemini-3-flash,gemini-flash-latest,gemini-2.5-flash";
+const DEFAULT_MODELS =
+  "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3-flash-preview,gemini-3-flash,gemini-flash-latest,gemini-2.5-flash";
 
 /** 동작 확인된 모델을 기억해 다음 요청부터 바로 사용 */
 let workingModel: string | null = null;
