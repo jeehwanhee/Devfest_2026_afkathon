@@ -1,116 +1,222 @@
-/**
- * 계산 엔진 — 사람별 해석(ParsedPerson[]) → 추천 후보 Top K (순수 함수, LLM 없음)
- * 초기 작성: jeehwanhee (동작하는 기본 버전) · 이후 소유: wjdan6 (개선·테스트)
- * 시그니처(ComputeSchedule)는 src/lib/schema.ts 계약을 따른다.
- */
 import type {
   Candidate,
   ComputeSchedule,
-  HhMm,
+  Conflict,
   ParsedPerson,
-  ScheduleOptions,
-  ScheduleResult,
-} from "@/lib/schema";
+  SlotKind,
+} from "../schema";
 
 const SLOT_MINUTES = 30;
-const DEFAULTS: Required<ScheduleOptions> = { minMinutes: 60, dayStart: "09:00", dayEnd: "23:00", topK: 3 };
+const DAY_MINUTES = 24 * 60;
+type Mark = SlotKind | "unknown";
 
-export function toMinutes(t: HhMm): number {
-  const [h, m] = t.split(":").map(Number);
-  return h * 60 + m;
-}
-
-export function toHhMm(minutes: number): HhMm {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
-
-type Mark = "available" | "conditional" | "unavailable" | "unknown";
-
-/** 특정 사람의 [date, slotStart, slotStart+30) 상태. 불가 > 가능 > 조건부 우선 */
-function markFor(person: ParsedPerson, date: string, start: number): Mark {
-  if (person.status === "unparsed" || person.status === "no_reply") return "unknown";
-  const end = start + SLOT_MINUTES;
-  const covering = person.slots.filter(
-    (s) => s.date === date && toMinutes(s.start) <= start && toMinutes(s.end) >= end,
-  );
-  if (covering.some((s) => s.kind === "unavailable")) return "unavailable";
-  if (covering.some((s) => s.kind === "available")) return "available";
-  if (covering.some((s) => s.kind === "conditional")) return "conditional";
-  return "unavailable";
-}
-
-interface Block {
-  date: string;
+interface TimeRange {
   start: number;
   end: number;
+}
+
+interface Block extends TimeRange {
+  date: string;
   marks: Mark[];
 }
 
-function signature(marks: Mark[]): string {
-  return marks.join("|");
+type DayAvailability = Record<SlotKind, TimeRange[]> & { possible: TimeRange[] };
+
+interface PersonAvailability {
+  name: string;
+  replied: boolean;
+  parsed: boolean;
+  conditional: boolean;
+  evidence: Set<number>;
+  days: Map<string, DayAvailability>;
+  conflicts: Map<string, TimeRange[]>;
 }
 
-function toCandidate(block: Block, people: ParsedPerson[]): Candidate {
-  const pick = (m: Mark) => people.filter((_, i) => block.marks[i] === m).map((p) => p.name);
+export function toMinutes(time: string): number {
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    return time === "24:00" ? DAY_MINUTES : Number.NaN;
+  }
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+}
+
+export function toHhMm(minutes: number): string {
+  const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+  const minute = String(minutes % 60).padStart(2, "0");
+  return `${hour}:${minute}`;
+}
+
+function isDate(date: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const time = Date.parse(`${date}T00:00:00Z`);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === date;
+}
+
+function overlaps(first: TimeRange, second: TimeRange): boolean {
+  return first.start < second.end && second.start < first.end;
+}
+
+function covers(ranges: TimeRange[], meeting: TimeRange): boolean {
+  let coveredUntil = meeting.start;
+  for (const range of ranges) {
+    if (range.start > coveredUntil) return false;
+    coveredUntil = Math.max(coveredUntil, range.end);
+    if (coveredUntil >= meeting.end) return true;
+  }
+  return false;
+}
+
+function byStart(first: TimeRange, second: TimeRange): number {
+  return first.start - second.start;
+}
+
+function collectAvailability(people: ParsedPerson[]): PersonAvailability[] {
+  const byName = new Map<string, PersonAvailability>();
+  for (const entry of people) {
+    const name = entry.name.trim();
+    if (!name) continue;
+
+    let person = byName.get(name);
+    if (!person) {
+      person = {
+        name,
+        replied: false,
+        parsed: false,
+        conditional: false,
+        evidence: new Set(),
+        days: new Map(),
+        conflicts: new Map(),
+      };
+      byName.set(name, person);
+    }
+
+    if (entry.status === "no_reply") continue;
+    person.replied = true;
+    if (entry.status === "unparsed") continue;
+    person.parsed = true;
+    person.conditional ||= entry.status === "conditional";
+    for (const line of entry.evidenceLines) {
+      if (Number.isSafeInteger(line) && line > 0) person.evidence.add(line);
+    }
+
+    for (const slot of entry.slots) {
+      const start = toMinutes(slot.start);
+      const end = toMinutes(slot.end);
+      if (!isDate(slot.date) || !(start < end)) continue;
+
+      let day = person.days.get(slot.date);
+      if (!day) {
+        day = { available: [], conditional: [], unavailable: [], possible: [] };
+        person.days.set(slot.date, day);
+      }
+      day[slot.kind].push({ start, end });
+      person.conditional ||= slot.kind === "conditional";
+    }
+  }
+
+  for (const person of byName.values()) {
+    for (const [date, day] of person.days) {
+      day.available.sort(byStart);
+      day.possible = [...day.available, ...day.conditional].sort(byStart);
+      const conflicts: TimeRange[] = [];
+      for (const possible of day.possible) {
+        for (const unavailable of day.unavailable) {
+          if (!overlaps(possible, unavailable)) continue;
+          conflicts.push({
+            start: Math.max(possible.start, unavailable.start),
+            end: Math.min(possible.end, unavailable.end),
+          });
+        }
+      }
+      if (conflicts.length > 0) person.conflicts.set(date, conflicts);
+    }
+  }
+  return [...byName.values()];
+}
+
+function classify(person: PersonAvailability, date: string, meeting: TimeRange): Mark {
+  const day = person.days.get(date);
+  if (!day || person.conflicts.get(date)?.some((range) => overlaps(range, meeting))) {
+    return "unknown";
+  }
+  if (day.unavailable.some((range) => overlaps(range, meeting))) return "unavailable";
+  if (covers(day.available, meeting)) return "available";
+  if (covers(day.possible, meeting)) return "conditional";
+  return "unknown";
+}
+
+function makeCandidate(people: PersonAvailability[], block: Block): Candidate {
+  const names: Record<Mark, string[]> = {
+    available: [], conditional: [], unavailable: [], unknown: [],
+  };
+  people.forEach((person, index) => names[block.marks[index]].push(person.name));
   return {
     date: block.date,
     start: toHhMm(block.start),
     end: toHhMm(block.end),
-    availableNames: pick("available"),
-    conditionalNames: pick("conditional"),
-    unavailableNames: pick("unavailable"),
-    unknownNames: pick("unknown"),
+    availableNames: names.available,
+    conditionalNames: names.conditional,
+    unavailableNames: names.unavailable,
+    unknownNames: names.unknown,
     total: people.length,
   };
 }
 
-export const computeSchedule: ComputeSchedule = (people, opts) => {
-  const o = { ...DEFAULTS, ...opts };
-  const dates = [...new Set(people.flatMap((p) => p.slots.map((s) => s.date)))].sort();
-  const dayStart = toMinutes(o.dayStart);
-  const dayEnd = toMinutes(o.dayEnd);
+export const computeSchedule: ComputeSchedule = (people, opts = {}) => {
+  const { minMinutes = 60, dayStart = "09:00", dayEnd = "23:00", topK = 3 } = opts;
+  const start = toMinutes(dayStart);
+  const end = toMinutes(dayEnd);
+  if (!(start < end) || !Number.isFinite(minMinutes) || minMinutes <= 0
+      || !Number.isSafeInteger(topK) || topK < 0) {
+    throw new RangeError("Invalid schedule options");
+  }
+  const duration = Math.ceil(minMinutes / SLOT_MINUTES) * SLOT_MINUTES;
+  const firstStart = Math.ceil(start / SLOT_MINUTES) * SLOT_MINUTES;
+  const participants = collectAvailability(people);
+  const dates = new Set<string>();
+  const conflicts: Conflict[] = [];
+  for (const person of participants) {
+    for (const date of person.days.keys()) dates.add(date);
+    if (person.conflicts.size > 0) {
+      conflicts.push({
+        name: person.name,
+        lines: [...person.evidence].sort((first, second) => first - second),
+        reason: `같은 시간대에 가능과 불가 응답이 겹칩니다 (${[...person.conflicts.keys()].sort().join(", ")}).`,
+      });
+    }
+  }
 
   const blocks: Block[] = [];
-  for (const date of dates) {
-    let current = null as Block | null;
-    for (let t = dayStart; t + SLOT_MINUTES <= dayEnd; t += SLOT_MINUTES) {
-      const marks = people.map((p) => markFor(p, date, t));
-      const usable = marks.some((m) => m === "available" || m === "conditional");
-      if (current && usable && signature(current.marks) === signature(marks)) {
-        current = { ...current, end: t + SLOT_MINUTES };
+  for (const date of [...dates].sort()) {
+    let current: Block | undefined;
+    for (let start = firstStart; start + duration <= end; start += SLOT_MINUTES) {
+      const meeting = { start, end: start + duration };
+      const marks = participants.map((person) => classify(person, date, meeting));
+      const usable = marks.some((mark) => mark === "available" || mark === "conditional");
+      if (usable && current && current.marks.every((mark, index) => mark === marks[index])) {
+        current.end = meeting.end;
         continue;
       }
       if (current) blocks.push(current);
-      current = usable ? { date, start: t, end: t + SLOT_MINUTES, marks } : null;
+      current = usable ? { date, ...meeting, marks } : undefined;
     }
     if (current) blocks.push(current);
   }
+  const candidates = blocks.map((block) => makeCandidate(participants, block));
+  // Candidates are generated chronologically. Stable sorting preserves that order for equal counts.
+  candidates.sort((first, second) =>
+    second.availableNames.length - first.availableNames.length
+    || second.conditionalNames.length - first.conditionalNames.length,
+  );
 
-  const candidates = blocks
-    .filter((b) => b.end - b.start >= o.minMinutes)
-    .map((b) => toCandidate(b, people))
-    .sort(
-      (a, b) =>
-        b.availableNames.length - a.availableNames.length ||
-        b.availableNames.length + b.conditionalNames.length -
-          (a.availableNames.length + a.conditionalNames.length) ||
-        a.date.localeCompare(b.date) ||
-        a.start.localeCompare(b.start),
-    )
-    .slice(0, o.topK);
-
-  const result: ScheduleResult = {
-    candidates,
+  return {
+    candidates: candidates.slice(0, topK),
     unresolved: {
-      noReply: people.filter((p) => p.status === "no_reply").map((p) => p.name),
-      unparsed: people.filter((p) => p.status === "unparsed").map((p) => p.name),
-      conditional: people.filter((p) => p.status === "conditional").map((p) => p.name),
-      conflicts: [],
+      noReply: participants.filter((person) => !person.replied).map((person) => person.name),
+      unparsed: participants.filter((person) => person.replied && !person.parsed).map((person) => person.name),
+      conditional: participants.filter((person) => person.conditional).map((person) => person.name),
+      conflicts,
     },
   };
-  return result;
 };
 
 export default computeSchedule;

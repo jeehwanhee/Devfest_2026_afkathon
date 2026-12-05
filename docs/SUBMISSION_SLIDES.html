@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀플·스터디·동아리 회의 일정 확정기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "Malgun Gothic", sans-serif;
+      color: #14223c;
+      background: #f3f6fd;
+      font-size: clamp(16px, 2.1vw, 28px);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1500px; margin: auto; }
+    section {
+      min-height: 78vh;
+      display: grid;
+      align-content: center;
+      padding: clamp(1.75rem, 8vw, 5rem);
+      border-bottom: 1px solid #bdd0ef;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
+    section:first-child { background: #13274d; color: white; }
+    h1, h2 { margin: 0 0 .6em; line-height: 1.14; letter-spacing: -.035em; }
+    h1 { font-size: clamp(2rem, 6.5vw, 4rem); max-width: 17ch; }
+    h2 { font-size: clamp(1.7rem, 4.2vw, 2.8rem); }
+    p, li, dd { max-width: 39em; line-height: 1.55; }
+    p { margin: 0 0 1em; }
+    ol { margin: 0; padding-inline-start: 1.4em; }
+    li + li { margin-top: .65em; }
+    dt { color: #234f94; font-weight: 750; }
+    dd { margin: .15em 0 .85em; }
+    .subtitle { color: #d8e7ff; font-size: 1.15em; }
+    .pending { color: #41516e; }
+    @media print {
+      @page { size: landscape; margin: 0; }
+      section { min-height: 100vh; break-after: page; print-color-adjust: exact; }
+      section:last-child { break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="title">
+      <h1 id="title">팀플·스터디·동아리 회의 일정 확정기</h1>
+      <p class="subtitle">단톡에 모인 답장에서 회의 시간과 공지 문구를 만듭니다.</p>
+    </section>
+    <section aria-labelledby="problem">
+      <h2 id="problem">회의 일정을 집계하는 사람</h2>
+      <p>“월요일 7시 이후 가능”과 “8시까지만 가능”을 한 사람이 읽고, 다른 팀원의 답장까지 대조합니다. 조건이 붙거나 답장이 빠지면 일정을 확정하기 전에 다시 확인해야 합니다.</p>
+      <p>일정 담당자가 기존 답장을 붙여넣으면 바로 계산을 시작할 수 있습니다. 카카오톡 투표와 When2meet은 각 참석자가 가능한 시간을 다시 입력하는 과정이 필요합니다.</p>
+    </section>
+    <section aria-labelledby="walkthrough">
+      <h2 id="walkthrough">회의 시간 찾기</h2>
+      <ol>
+        <li><strong>예시 데이터로 체험하기</strong>를 눌러 여섯 명의 답장을 입력합니다.</li>
+        <li><strong>가능한 시간 찾기</strong>를 눌러 추천 시간과 사람별 근거 답장을 확인합니다.</li>
+        <li><strong>공지 문구 복사</strong>를 눌러 확정 내용을 단톡에 게시할 문구로 가져갑니다.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="calculation">
+      <h2 id="calculation">시간 계산과 근거 확인</h2>
+      <dl>
+        <dt>답장 해석</dt>
+        <dd>Gemini가 자연어 답장을 사람별 가능 시간과 근거 문장으로 바꿉니다.</dd>
+        <dt>참석 가능 시간</dt>
+        <dd>계산 엔진이 30분 단위로 시간대를 비교하고 확정 가능 인원이 많은 후보부터 보여줍니다.</dd>
+        <dt>원문 확인과 수정</dt>
+        <dd>조건부·미응답·상충 답장을 구분하고, 화면에서 해석을 수정하면 추천 시간을 다시 계산합니다.</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="evidence">
+      <h2 id="evidence">일정 집계 시간 비교</h2>
+      <p>여섯 명의 답장에서 전원이 참석할 수 있는 60분 회의 시간을 찾습니다. 수작업과 ChatGPT를 각각 서비스 사용 결과와 대조해 시간·정답 여부·놓친 인원수를 기록합니다.</p>
+      <p>1인당 주간 절감량은 실제 주간 집계 횟수에 한 번에 줄어든 시간을 곱해 계산합니다.</p>
+      <p class="pending">현장 실측 수치 입력 대기</p>
+    </section>
+  </main>
+</body>
+</html>
