@@ -25,4 +25,13 @@ describe("computeSchedule (예시 데이터)", () => {
       expect(c.total).toBe(6);
     }
   });
+
+  it("전원·2시간 조건에서도 예시의 6명 확정 가능 시간이 유지된다", () => {
+    const { candidates } = computeSchedule(parse.people, { minAttendees: 6, minMinutes: 120 });
+    expect(candidates[0]).toMatchObject({ date: "2026-12-10", start: "19:00", end: "21:00", total: 6 });
+    expect(candidates[0].availableNames).toHaveLength(6);
+    for (const candidate of candidates) {
+      expect(candidate.availableNames.length + candidate.conditionalNames.length).toBe(6);
+    }
+  });
 });

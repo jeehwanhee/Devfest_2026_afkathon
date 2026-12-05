@@ -183,7 +183,7 @@ function makeCandidate(people: PersonAvailability[], block: Block): Candidate {
 }
 
 export const computeSchedule: ComputeSchedule = (people, opts = {}) => {
-  const { minMinutes = 60, dayStart = "09:00", dayEnd = "23:00", topK = 3 } = opts;
+  const { minMinutes = 60, dayStart = "09:00", dayEnd = "23:00", topK = 3, minAttendees = 1 } = opts;
   const start = toMinutes(dayStart);
   const end = toMinutes(dayEnd);
   if (!(start < end) || !Number.isFinite(minMinutes) || minMinutes <= 0
@@ -193,6 +193,8 @@ export const computeSchedule: ComputeSchedule = (people, opts = {}) => {
   const duration = Math.ceil(minMinutes / SLOT_MINUTES) * SLOT_MINUTES;
   const firstStart = Math.ceil(start / SLOT_MINUTES) * SLOT_MINUTES;
   const participants = collectAvailability(people);
+  const requestedAttendees = Number.isFinite(minAttendees) ? Math.round(minAttendees) : 1;
+  const attendanceThreshold = Math.min(Math.max(1, requestedAttendees), Math.max(1, participants.length));
   const dates = new Set<string>();
   const conflicts: Conflict[] = [];
   for (const person of participants) {
@@ -207,7 +209,8 @@ export const computeSchedule: ComputeSchedule = (people, opts = {}) => {
     for (let start = firstStart; start + duration <= end; start += SLOT_MINUTES) {
       const meeting = { start, end: start + duration };
       const marks = participants.map((person) => classify(person, date, meeting));
-      const usable = marks.some((mark) => mark === "available" || mark === "conditional");
+      const attendance = marks.filter((mark) => mark === "available" || mark === "conditional").length;
+      const usable = attendance >= attendanceThreshold;
       if (usable && current && current.marks.every((mark, index) => mark === marks[index])) {
         current.end = meeting.end;
         continue;

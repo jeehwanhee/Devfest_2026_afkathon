@@ -140,3 +140,58 @@ test("rejects invalid search options", () => {
   assert.throws(() => computeSchedule([], { topK: -1 }), RangeError);
   assert.throws(() => computeSchedule([], { dayStart: "20:00", dayEnd: "08:00" }), RangeError);
 });
+
+test("counts available and conditional attendees toward the threshold", () => {
+  const people = [
+    person("민지", [slot("18:00", "19:30")]),
+    person("준호", [slot("18:00", "19:00", "conditional")], "conditional"),
+    person("서연", [], "no_reply"),
+    person("지훈", [slot("18:00", "19:30", "unavailable")]),
+  ];
+  const one = computeSchedule(people, { minAttendees: 1 });
+  const two = computeSchedule(people, { minAttendees: 2 });
+  const three = computeSchedule(people, { minAttendees: 3 });
+
+  assert.equal(one.candidates.length, 2);
+  assert.equal(two.candidates.length, 1);
+  assert.deepEqual(two.candidates[0].availableNames, ["민지"]);
+  assert.deepEqual(two.candidates[0].conditionalNames, ["준호"]);
+  assert.deepEqual(two.candidates[0].unavailableNames, ["지훈"]);
+  assert.deepEqual(two.candidates[0].unknownNames, ["서연"]);
+  assert.deepEqual(three.candidates, []);
+  assert.deepEqual(three.unresolved.noReply, ["서연"]);
+});
+
+test("normalizes invalid attendance thresholds to the same bounds as the input control", () => {
+  const people = [
+    person("민지", [slot("18:00", "20:30")]),
+    person("준호", [slot("19:00", "20:30")]),
+  ];
+  const defaults = computeSchedule(people);
+  const both = computeSchedule(people, { minAttendees: 2 });
+
+  assert.ok(defaults.candidates.length > both.candidates.length);
+  for (const minAttendees of [0, -10, Infinity, NaN]) {
+    assert.deepEqual(computeSchedule(people, { minAttendees }), defaults);
+  }
+  for (const minAttendees of [1.5, 25]) {
+    assert.deepEqual(computeSchedule(people, { minAttendees }), both);
+  }
+  assert.deepEqual(computeSchedule([], { minAttendees: 2 }).candidates, []);
+});
+
+test("honors 30-, 90-, and 120-minute thresholds including exact boundaries", () => {
+  const people = [
+    person("민지", [slot("17:30", "20:00")]),
+    person("준호", [slot("18:00", "20:00")]),
+    person("서연", [slot("18:30", "20:00")]),
+  ];
+  const fullGroup = { minAttendees: 3 };
+  for (const minMinutes of [30, 90]) {
+    const result = computeSchedule(people, { ...fullGroup, minMinutes });
+    assert.deepEqual(result.candidates.map(({ start, end }) => [start, end]), [["18:30", "20:00"]]);
+  }
+  assert.deepEqual(computeSchedule(people, { ...fullGroup, minMinutes: 120 }).candidates, []);
+  const relaxed = computeSchedule(people, { minAttendees: 2, minMinutes: 120 });
+  assert.deepEqual(relaxed.candidates.map(({ start, end }) => [start, end]), [["18:00", "20:00"]]);
+});
