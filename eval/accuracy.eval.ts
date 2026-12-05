@@ -2,7 +2,7 @@
  * 실제 배포 API(Gemini 해석) + 계산 엔진으로 정답 세트 채점 → 기획안 C4 정확도 근거
  * 실행: npm run eval   (EVAL_URL 로 대상 변경 가능)
  */
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { computeSchedule } from "@/lib/analyzer";
 import type { ParseResponse } from "@/lib/schema";
@@ -52,7 +52,11 @@ describe("정확도 평가 (실제 AI 해석)", () => {
       "> 케이스 정의: `eval/cases.ts`. 오답 케이스는 화면의 사람별 해석 수정으로 바로잡을 수 있다(근거 줄 표시 → 수정 → 즉시 재계산).",
       "",
     ].join("\n");
-    writeFileSync("docs/EVAL_RESULTS.md", md, "utf8");
+    const OUT = "docs/EVAL_RESULTS.md";
+    const prev = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
+    const historyAt = prev.indexOf("## 개선 이력");
+    const history = historyAt >= 0 ? `\n${prev.slice(historyAt)}` : "";
+    writeFileSync(OUT, md + history, "utf8"); // 수기 개선 이력은 보존
     expect(results.length).toBe(CASES.length);
   });
 });
