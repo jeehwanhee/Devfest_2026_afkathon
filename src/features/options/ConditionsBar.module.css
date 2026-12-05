@@ -81,3 +81,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* 390px에서 '1시간 30분'이 두 줄로 접히지 않게 */
+.lengthChoices button {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .lengthChoices button {
+    font-size: 0.8125rem;
+  }
+}
