@@ -60,3 +60,18 @@ test("조건 즉시 반영: 회의 길이 버튼 → 추천 회의 시간, 인�
   await expect(page.getByText("2시간 · 6명 이상").first()).toBeVisible();
   expect(calls(), "조건 변경은 /api/parse 재호출 없음").toBe(1);
 });
+
+test("시간 단서 없는 입력('ㅋ') → 네트워크 오류 없이 입력 안내", async ({ page }) => {
+  const bad: string[] = [];
+  page.on("response", (r) => {
+    if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`);
+  });
+  page.on("console", (m) => {
+    if (m.type() === "error") bad.push(m.text());
+  });
+  await page.goto("/");
+  await page.getByPlaceholder(/답장/).first().fill("ㅋ");
+  await page.getByRole("button", { name: "가능한 시간 찾기" }).click();
+  await expect(page.getByText("날짜·시간을 찾지 못했어요", { exact: false }).first()).toBeVisible();
+  expect(bad).toEqual([]);
+});

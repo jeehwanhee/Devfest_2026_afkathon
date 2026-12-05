@@ -53,8 +53,14 @@ export default function Home() {
         setErrorMessage(msg);
         return;
       }
+      const parsed = data as ParseResponse;
+      if (!parsed.people.some((p) => p.slots.length > 0)) {
+        // 시간을 하나도 못 찾으면 빈 결과 대신 입력 안내
+        setErrorMessage(parsed.warnings[0] ?? "답장에서 날짜·시간을 찾지 못했어요. 이름과 가능한 시간이 들어간 답장을 붙여넣어 주세요.");
+        return;
+      }
       setUserConditions(null);
-      setParse(data as ParseResponse);
+      setParse(parsed);
     } catch {
       setErrorMessage("네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
     } finally {

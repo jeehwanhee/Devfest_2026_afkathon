@@ -14,6 +14,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const DEFAULT_RANGE_DAYS = 7;
+const NO_TIMES_MESSAGE =
+  "답장에서 날짜·시간을 찾지 못했어요. 예) '민지: 화목 저녁 7시 이후'처럼 이름과 가능한 시간이 들어간 답장을 붙여넣어 주세요.";
+/** 시간·요일 단서가 전혀 없으면 AI 호출 없이 안내 (짧은 잡담·'ㅋ' 등) */
+const TIME_HINT = /\d|[월화수목금토일]|오전|오후|저녁|밤|아침|점심|새벽|아무|다\s*(돼|됨|괜찮)|언제|mon|tue|wed|thu|fri|sat|sun|am|pm|evening|morning/i;
 
 function splitLines(messages: string): string[] {
   return messages.replace(/\r\n/g, "\n").split("\n").map((l) => l.trimEnd()).filter((l) => l.trim().length > 0);
@@ -59,12 +63,17 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ ...fb, warnings: [`예시 결과를 표시합니다: ${reason}`] } satisfies ParseResponse);
   };
 
+  // 단서 없는 입력은 200 + 안내 (브라우저에 네트워크 오류를 남기지 않음)
+  const noTimes = (): NextResponse =>
+    NextResponse.json({ people: [], baseDate, rangeDays, source: "llm", lines, warnings: [NO_TIMES_MESSAGE] } satisfies ParseResponse);
+  if (!preset && !TIME_HINT.test(input.data.messages)) return noTimes();
+
   if (!isLlmConfigured()) return fallback("AI 키 미설정");
 
   try {
     const raw = await parseWithGemini(lines, baseDate, rangeDays);
     const { people, warnings } = verifyPeople(raw, lines.length, baseDate, lines);
-    if (people.length === 0) return fallback("답장에서 사람을 찾지 못함");
+    if (people.length === 0) return preset ? fallback("답장에서 사람을 찾지 못함") : noTimes();
     const response: ParseResponse = {
       people: addNoReplyMembers(people, members),
       baseDate,
