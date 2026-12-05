@@ -46,7 +46,7 @@ describe("announcement templates", () => {
     expect(exactSpan).toContain("12/10(목) 19:00~21:00 (2시간)");
 
     const shorterMin = buildAnnouncement({ candidate: sampleCandidate }, { minMinutes: 90 });
-    expect(shorterMin).toContain("12/10(목) 19:00~21:00 (회의 길이 1시간 30분 기준)");
+    expect(shorterMin).toContain("12/10(목) 19:00~21:00 (1시간 30분 이상)");
   });
 
   it("builds a reminder covering noReply, unparsed, conditional, and conflicts", () => {

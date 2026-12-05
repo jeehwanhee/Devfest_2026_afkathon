@@ -21,7 +21,7 @@ export function buildAnnouncement(
     const endMin = hhMmToMinutes(candidate.end);
     const span = startMin !== null && endMin !== null && endMin > startMin ? endMin - startMin : null;
     const durationLabel = formatMeetingDuration(options.minMinutes);
-    durationSuffix = span === options.minMinutes ? ` (${durationLabel})` : ` (회의 길이 ${durationLabel} 기준)`;
+    durationSuffix = span === options.minMinutes ? ` (${durationLabel})` : ` (${durationLabel} 이상)`;
   }
 
   const lines = [

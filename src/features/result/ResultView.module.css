@@ -416,11 +416,6 @@
     grid-template-columns: 1fr;
   }
 
-  .personHeader {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
   .drawerControls button,
   .copyAction button,
   .emptyActions button {

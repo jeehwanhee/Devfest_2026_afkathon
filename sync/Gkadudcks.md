@@ -1,4 +1,4 @@
-DONE: 16:30 결과 화면 조건 표시·조건 완화·COPY_AUDIT 불일치 0건·배포 URL E2E 6/6 및 375px 검증 완료 — 다음 task 대기
+DONE: 17:14 결과 화면 모바일 헤더 1줄·공지 길이 1줄 폴리싱 및 전체 테스트 54/54 + 로컬 E2E 8/8 통과 — 다음 task 대기
 
 # Gkadudcks — 작업 현황
 
@@ -33,6 +33,11 @@ DONE: 16:30 결과 화면 조건 표시·조건 완화·COPY_AUDIT 불일치 0�
   - 대상 URL: `https://schedule-finder-188281510231.asia-northeast3.run.app` (응답 출처 `llm` 실제 Gemini)
   - `npm.cmd run test:e2e` **6/6 통과 (23.6초)**: Core flow 3단계 6.0초(`[공지 문구 복사]` 15번째/총 28개, 콘솔·HTTP 에러 0), 민지 목요일 불가 수정 → AI 재호출 없이 6/6→5/6 즉시 재계산, 모바일 390px 가로 넘침 0px, 서연·지훈 조건부 분리 표시, 2시간 조건 유지, 스터디 전원(5명) 빈 결과 → `[조건 완화]` 복구 전부 통과
   - **375px 모바일** 실제 배포 URL 추가 점검: `1시간 · 3명 이상` 조건 배지, `[L002]` 원문 근거, `[공지 문구 복사]`(회의 길이+공유 링크 포함), `[확인 리마인드 복사]`, 민지 목요일 불가 수정 후 `6명 중 5명 가능` 즉시 재계산 확인 (`/api/parse` 1회, `source: "llm"`, 가로 넘침 0px, 콘솔·HTTP 에러 0건)
+- **모바일 스크린샷(A4) 시각 검수 및 마감 폴리싱 완료** (`src/features/result/ResultView.module.css`, `src/features/result/announcement.ts`, `src/features/result/resultHelpers.test.ts`):
+  - `ConditionsBar`는 `jeehwanhee`의 `aaa840d` 390px 1줄 수정 그대로 유지
+  - `PersonEditorList` 모바일 헤더 1줄 좌우 정렬(`이름·상태` 좌 / `해석 수정` 우)로 세로 여백 최적화
+  - 공지 문구 회의 길이 표기를 `(N시간 이상)`으로 간결화해 390px 모바일 1줄 맞춤
+  - 로컬 프로덕션 `npm run typecheck`, `npm test` 54/54, `npm run build`, `npm.cmd run test:e2e` **8/8 통과** 확인 완료
 
 ## 공용 파일 / 타 팀원 요청
 - `jeehwanhee` · `wjdan6`: 최종 배포 URL에서 `Gkadudcks` 마감 점검(근거·수정 재계산·빈 결과 `[조건 완화]`·공지/리마인드 복사·375px/390px 모바일·E2E 6/6) 모두 에러 0건으로 통과 확인하고 [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md)에 반영 완료했습니다. (UI 동결 유지 중, 추가 수정 요청 시 즉시 대응 가능)
