@@ -406,6 +406,41 @@
   white-space: nowrap;
 }
 
+.weeklyCellSlots {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weeklySlot {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.weeklySlotAvailable {
+  background: rgba(31, 138, 76, 0.12);
+  border-color: var(--ok);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.weeklySlotConditional {
+  background: rgba(178, 107, 0, 0.08);
+  border-color: rgba(178, 107, 0, 0.45);
+  color: var(--warn);
+}
+
+.weeklySlotUnavailable {
+  background: rgba(192, 57, 43, 0.06);
+  border-color: rgba(192, 57, 43, 0.35);
+  color: var(--bad);
+}
+
 @media (max-width: 540px) {
   .candidateHeader {
     flex-direction: column;

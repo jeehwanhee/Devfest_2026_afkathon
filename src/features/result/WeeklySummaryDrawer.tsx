@@ -51,11 +51,24 @@ export default function WeeklySummaryDrawer({
                   }
                   return (
                     <td key={date}>
-                      {daySlots.map((slot, idx) => (
-                        <div key={`${slot.start}-${slot.end}-${idx}`}>
-                          {SLOT_KIND_META[slot.kind].shortLabel} {slot.start}~{slot.end}
-                        </div>
-                      ))}
+                      <div className={styles.weeklyCellSlots}>
+                        {daySlots.map((slot, idx) => {
+                          const slotClass =
+                            slot.kind === "available"
+                              ? styles.weeklySlotAvailable
+                              : slot.kind === "conditional"
+                                ? styles.weeklySlotConditional
+                                : styles.weeklySlotUnavailable;
+                          return (
+                            <div
+                              key={`${slot.start}-${slot.end}-${idx}`}
+                              className={`${styles.weeklySlot} ${slotClass}`}
+                            >
+                              {SLOT_KIND_META[slot.kind].shortLabel} {slot.start}~{slot.end}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </td>
                   );
                 })}
