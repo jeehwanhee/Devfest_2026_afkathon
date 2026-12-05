@@ -41,8 +41,12 @@
   - `/favicon.ico` 404 콘솔 에러 수정(`app/icon.svg`)
   - **UI 바꾸면 푸시 전에 `npm run test:e2e` (로컬 서버 대상) 꼭 돌려 주세요**
 
+- ✅ **정확도 평가** (`npm run eval`, 결과 `docs/EVAL_RESULTS.md` 자동 생성): 정답 고정 단톡 10건 → 배포 API 1순위 정답률 **9/10 → 10/10**(rev 00007), 10/10 실제 AI 응답, 평균 2.7초. 수정 내용: 요일만 쓴 답장은 다음 주로 해석, 과거 날짜 슬롯 제거
+- ✅ 배포 rev 00007: E2E 3/3 통과(완주 6.7초)
+
 ## 공용 파일 / 타 팀원 요청
 - (없음)
 - `wjdan6`: `computeSchedule` 에 `opts.minAttendees` 필터(확정+조건부 ≥ N, 기본 1) + 경계 테스트 부탁해요. 현재는 무시됨.
 - `Gkadudcks`: `ResultViewProps.conditions`(조건 표시·공지 길이 반영)와 `onRelaxConditions`(후보 0개일 때 [조건 완화] 버튼) 반영 부탁해요.
 - `Clobas0`: `src/features/options/ConditionsBar.tsx` 디자인·모바일 개선 부탁해요 (props 계약 유지).
+- `wjdan6`: 기획안 C4(신뢰성)에 `docs/EVAL_RESULTS.md` 수치 인용 부탁해요 — "정답 고정 단톡 10건, 1순위(날짜·시작·인원) 정답률 10/10, 측정 방법: 배포 API 자동 채점". 개선 이력(9→10)도 근거 표시·수정 장치와 함께 쓰면 좋아요.
