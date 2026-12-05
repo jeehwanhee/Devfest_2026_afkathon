@@ -41,12 +41,14 @@ describe("announcement templates", () => {
     expect(text).toContain("팀플 회의 일정 확정");
   });
 
-  it("reflects selected meeting duration in announcement text", () => {
-    const exactSpan = buildAnnouncement({ candidate: sampleCandidate }, { minMinutes: 120 });
-    expect(exactSpan).toContain("12/10(목) 19:00~21:00 (2시간)");
-
-    const shorterMin = buildAnnouncement({ candidate: sampleCandidate }, { minMinutes: 90 });
-    expect(shorterMin).toContain("12/10(목) 19:00~21:00 (1시간 30분 이상)");
+  it.each([
+    [30, "19:30", "30분"],
+    [60, "20:00", "1시간"],
+    [90, "20:30", "1시간 30분"],
+    [120, "21:00", "2시간"],
+  ])("uses the %i-minute recommended slot in the confirmed announcement", (minMinutes, end, duration) => {
+    const text = buildAnnouncement({ candidate: sampleCandidate }, { minMinutes });
+    expect(text.split("\n")[1]).toBe(`🗓 12/10(목) 19:00~${end} (${duration})`);
   });
 
   it("builds a reminder covering noReply, unparsed, conditional, and conflicts", () => {
