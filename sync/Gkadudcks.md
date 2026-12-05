@@ -7,7 +7,9 @@
 - (대기 중)
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
-- [docs/TOPIC_CANDIDATES.md](../docs/TOPIC_CANDIDATES.md): 후보 J에 `수강신청 시간표 추천 서비스`(원하는 공강·필수 과목 입력 기반 강의 시간표 자동 편성) 제안 내용 및 3단계 흐름 반영
+- [docs/TOPIC_CANDIDATES.md](../docs/TOPIC_CANDIDATES.md):
+  - 후보 J에 `수강신청 시간표 추천 서비스`(원하는 공강·필수 과목 입력 기반 강의 시간표 자동 편성) 제안 내용 및 3단계 흐름 반영
+  - 후보 L에 `공부·면접 「이해 착각 탐지기 (Feynman X-Ray)」` 신규 아이디어 추가 (비교표·§7 상세·§8 선택 가이드)
 - `함영찬 git 자동 업로드 테스트.txt` 파일 Git에서 삭제 정리
 
 ## 공용 파일 / 타 팀원 요청
