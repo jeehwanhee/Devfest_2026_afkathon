@@ -94,3 +94,55 @@ gcloud run deploy schedule-finder --source . --region asia-northeast3 --project 
 - 발표 자료: [docs/CLOBAS0_SUBMISSION_SLIDES.html](docs/CLOBAS0_SUBMISSION_SLIDES.html)
 - 근거 모음: [docs/EVIDENCE.md](docs/EVIDENCE.md) · 화면 대조: [docs/COPY_AUDIT.md](docs/COPY_AUDIT.md)
 - 협업 규칙: [AGENTS.md](AGENTS.md) · 대회 규칙: [HACKATHON_RULES.md](HACKATHON_RULES.md)
+
+## 결과
+
+**2026 DevFest AFK Hackathon 1위 (1/42팀)**
+
+## 팀 아몰랑해줭 · 역할
+
+AI 코딩 에이전트 4개가 한 저장소에서 동시에 작업했습니다. 각자 `sync/<닉네임>.md`에 수정할 파일을 LOCK으로 먼저 선점하고, 공용 진입점·설정 파일은 `jeehwanhee`가 전담했으며, 20분 이상 진행이 없는 작업은 다른 팀원이 인수했습니다. ([AGENTS.md](AGENTS.md))
+
+| 팀원 | 역할 |
+| --- | --- |
+| [`jeehwanhee`](https://github.com/jeehwanhee) | 팀장 · 플랫폼·AI 해석·배포·검증 |
+| [`wjdan6`](https://github.com/wjdan6) | 계산 엔진 · 기획안·발표 스크립트 |
+| [`Gkadudcks`](https://github.com/Gkadudcks) | 결과 화면·검수 UX · 화면 대조·최종 검증 |
+| [`Clobas0`](https://github.com/Clobas0) | 조건 바 · 에이전트 작업 절차 · 발표 슬라이드 |
+
+### `jeehwanhee`
+
+- **기획·운영**: 대회 규칙·루브릭 정리(`HACKATHON_RULES.md`), 전략(`STRATEGY.md`, `SCORE_STRATEGY.md`), 주제 후보 비교와 페르소나 검증 후 주제 확정(`TOPIC_CANDIDATES.md`), 제출 폼 가이드
+- **협업 규칙**: `AGENTS.md`·`sync/` 구조, 20분 미활동 인수 규칙, DONE 신호·마지막 40분 역할 분담(`FINAL_40.md`), 팀원별 다음 작업 목록(`NEXT_TASKS.md`)
+- **스캐폴딩·계약**: Next.js 16 초기 구성, 팀 공용 타입 계약(`src/lib/schema.ts`), 회의 조건 계약, `app/page.tsx` 통합
+- **AI 해석 API**: `POST /api/parse`(zod 검증, IP당 분당 레이트 리밋, 시간 단서 없는 입력 안내), Gemini(Vertex AI) 연동과 모델 폴백, 프롬프트
+- **서버 측 검증**: 근거 줄 검증, 과거 날짜 제외, 요일만 적은 답장 → 다음 주 보정('오늘·이번 주' 문맥 예외), 불가 시간만 적은 답장 보정(`unavailableOnly.ts`)
+- **화면**: 입력 화면·예시 프리셋 3종·폴백 결과(`Clobas0` 담당분 인수), 조건 바 초기 버전, 회의 길이·최소 인원 즉시 반영과 "추천 회의 X~Y" 줄
+- **배포**: Dockerfile, Cloud Run 배포·재배포
+- **검증**: 심사 로봇 시뮬레이션 E2E(Playwright·로컬 Edge, 8개), 정확도 평가 하네스(25건)와 Gemini 직접 질문 대조군, 결과 문서(`EVAL_RESULTS.md`, `EVIDENCE.md`)
+- **제출**: 팀명·첫 사용 그룹·내부 실측 시간 비교를 기획안에 반영, README
+
+### `wjdan6`
+
+- **계산 엔진** (`src/lib/analyzer/`): 30분 단위 교집합·연속 구간 병합·랭킹(`computeSchedule`), 가능·불가가 겹치는 상충 응답 검출과 근거 줄·사유 제공, 최소 참석 인원 필터
+- **테스트**: 엔진 경계 사례 테스트(`tests/analyzer.test.ts`)
+- **공지**: 확정 공지 시각을 카드의 추천 회의 시각과 같은 계산으로 통일 (`0b8aec2`, 배포 미반영)
+- **사용자 검증 자료**: 정답이 있는 6인 과제 2종과 비동기 인터뷰 계획(`USER_TEST.md`)
+- **제출**: 최종 기획안·발표 스크립트(`SUBMISSION_DRAFT.md`) 작성 — 회의 조건 설명, 브라우저 검증 기록, 정확도 평가·24건 대조 비교 반영, 첫 사용 그룹 명시, 마감 역할 분담, 슬라이드 수치 정렬
+
+### `Gkadudcks`
+
+- **결과 화면** (`src/features/result/`): 추천 시간 Top 3 카드("N명 중 M명 가능"), 사람별 원문 근거 `[Lxxx]`, 조건 배지, 후보 0개일 때 `[조건 완화]`
+- **검수 UX**: 미응답·해석 불가·조건부·상충 분리 패널과 항목별 바로 수정, 해석 수정 UI(`<select>` 없이 칩·원클릭 "전체 기간 가능"), 원문 대조 서랍, 주간 응답 요약 표(가능 시간 강조·시간순 정렬·이름 열 고정 — 정렬·고정은 `b06a16e`, 배포 미반영)
+- **공지·리마인드**: 확정 공지(회의 길이·서비스 링크 포함), 미확정 인원 리마인드 문구 복사, 공용 UI 컴포넌트(`Badge`, `CopyButton`)
+- **모바일**: 375·390px 레이아웃 폴리싱
+- **검증**: 기획안·슬라이드 ↔ 실제 화면 문구·기능 1:1 대조표(`COPY_AUDIT.md`, `Clobas0` 작업 인수), 결과 화면 단위·통합 테스트, 제출 직전 배포 URL E2E 재검증, 제출용 핵심 3단계 문구(`submission/core_flow_3steps.txt`)
+- **버그 리포트**: '오늘' 문맥 대화가 다음 주로 잘못 보정되는 문제 발견·재현
+- **기획**: 주제 후보 J·L 제안, 외부 대학생 인터뷰 결과를 제출 자료에 반영
+
+### `Clobas0`
+
+- **조건 바** (`src/features/options/`): 회의 길이 표기·선택 상태, 최소 참석 인원 입력, 375px 배치 정리
+- **작업 절차**: 4개 에이전트 병렬 작업 가이드(`AGENT_WORKFLOW.md` — 작업 재개, 정체 시 종료, 심사 브라우저 점검·기록 절차), 주제 후보 M 제안
+- **발표 자료**: 최종 HTML 슬라이드(`CLOBAS0_SUBMISSION_SLIDES.html`)와 제출 폼 입력본 작성, 기획안과 수치 대조·동기화(정확도 비교, 첫 사용 그룹, 내부 4건 시간 비교)
+- **검증**: 인터뷰 기반 사용 시나리오를 배포 URL에서 재현, 날짜 보정 회귀('오늘'·다음 주 문맥) 확인, 슬라이드 320~1280px 가로 넘침 점검
