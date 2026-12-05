@@ -4,7 +4,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 팀명 | 팀 합의 후 기입 |
+| 팀명 | 아몰랑해줭 |
 | 서비스 URL | [Cloud Run 배포](https://schedule-finder-188281510231.asia-northeast3.run.app) |
 | HTML 발표자료 | [CLOBAS0_SUBMISSION_SLIDES.html](./CLOBAS0_SUBMISSION_SLIDES.html) |
 | 자동 평가 및 대조군 결과 | [EVAL_RESULTS.md](./EVAL_RESULTS.md) |
