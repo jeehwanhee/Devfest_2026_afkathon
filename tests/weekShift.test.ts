@@ -36,3 +36,25 @@ describe("요일만 말한 답장은 '다음 주'로 보정", () => {
     expect(verifyPeople(input, 1, BASE, lines).people[0].slots[0].date).toBe("2026-12-13");
   });
 });
+
+describe("요일 표현이 없는 답장은 보정하지 않는다 (Gkadudcks 실사용 버그)", () => {
+  it("'다들 오늘 몇시에 시간 되시나요' + '2시~6시 가능' → 오늘(12/05) 유지", () => {
+    const people: ParsedPerson[] = [
+      { name: "함영찬", status: "confirmed", slots: [{ date: "2026-12-05", start: "14:00", end: "18:00", kind: "available" }], evidenceLines: [2], summary: "" },
+    ];
+    const lines = ["[컴공 23 허정무] 다들 오늘 몇시에 시간 되시나요", "[함영찬] 동아리 활동이 있어서 2시 ~ 6시까지 가능합니다"];
+    expect(verifyPeople(people, 2, BASE, lines).people[0].slots[0].date).toBe("2026-12-05");
+  });
+
+  it("'화목 저녁', '토 오전'처럼 요일 글자만 있어도 요일 표현으로 본다", () => {
+    for (const line of ["하람: 일 오후 2시~6시", "하람: 토일 오후", "하람: 일요일 오후"]) {
+      const { people: input, lines } = sunday("2026-12-06", line);
+      expect(verifyPeople(input, 1, BASE, lines).people[0].slots[0].date).toBe("2026-12-13");
+    }
+  });
+
+  it("'일정', '일찍' 같은 단어의 '일'은 요일로 보지 않는다", () => {
+    const { people: input, lines } = sunday("2026-12-06", "하람: 일정 상 일찍 2시~6시 가능");
+    expect(verifyPeople(input, 1, BASE, lines).people[0].slots[0].date).toBe("2026-12-06");
+  });
+});

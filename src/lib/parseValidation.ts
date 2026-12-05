@@ -65,6 +65,9 @@ export function verifyPeople(
   return { people: verified, warnings };
 }
 
+/** 요일 표현: '수요일' 또는 단독 요일 글자('화목', '토 오전', '일:') — '일정'·'일찍'의 '일'은 제외 */
+const WEEKDAY_HINT = /[월화수목금토일]요일|(?:^|[^가-힣])[월화수목금토일]{1,7}(?=[^가-힣]|$)/;
+
 /** 이번 주를 가리키는 표현: 오늘·내일·모레·이번 주·구체 날짜(12월 6일, 6일, 12/6) */
 const THIS_WEEK_HINT = /오늘|내일|모레|이번\s*주|금주|\d{1,2}\s*일|\d{1,2}\s*\/\s*\d{1,2}/;
 
@@ -75,7 +78,8 @@ const THIS_WEEK_HINT = /오늘|내일|모레|이번\s*주|금주|\d{1,2}\s*일|\
 function shiftWeekdayOnlyToNextWeek(slots: TimeSlot[], evidenceLines: number[], lines: string[], baseDate: string): TimeSlot[] {
   const weekStart = nextMonday(baseDate);
   const evidence = evidenceLines.map((n) => lines[n - 1] ?? "").join(" ");
-  if (THIS_WEEK_HINT.test(evidence)) return slots;
+  // 본인 줄에 요일 표현이 없으면(예: '2시~6시 가능') 질문 맥락(오늘 등)을 따른 AI 해석을 그대로 둔다
+  if (THIS_WEEK_HINT.test(evidence) || !WEEKDAY_HINT.test(evidence)) return slots;
   return slots.map((s) => (s.date < weekStart ? { ...s, date: addDays(s.date, 7) } : s));
 }
 
