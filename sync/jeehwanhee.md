@@ -24,6 +24,7 @@
 - ✅ **배포 URL (Cloud Run, asia-northeast3, min-instances 1)**: https://schedule-finder-188281510231.asia-northeast3.run.app
   - 재배포: `gcloud.cmd run deploy schedule-finder --source . --region asia-northeast3 --project gdp-event-vr637f --allow-unauthenticated --min-instances 1 --memory 512Mi --set-env-vars "GOOGLE_CLOUD_PROJECT=gdp-event-vr637f,GOOGLE_CLOUD_LOCATION=global" --quiet` (jeehwanhee 담당)
   - Gemini: Vertex AI(서비스 계정 ADC, 키 불필요). 모델은 `gemini-3-flash-preview → gemini-3-flash → gemini-flash-latest → gemini-2.5-flash` 순으로 404 시 자동 전환
+  - 실측(2026-12-05, 예시 6명, 5회): 4.8~6.2초, 5/5 `source:"llm"` · `/api/parse` IP당 분당 20회 제한(429)
   - 로컬 개발: 키 없이 `npm run dev` 해도 예시 입력은 폴백 결과로 전체 플로우 확인 가능
   - 테스트 경로: `tests/**`, `__tests__/**`, `src/**/*.test.ts` 모두 vitest 대상
 
