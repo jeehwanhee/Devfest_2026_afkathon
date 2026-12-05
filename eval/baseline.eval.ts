@@ -29,14 +29,23 @@ function prompt(messages: string): string {
   ].join("\n");
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const failures: string[] = [];
+
 async function ask(messages: string): Promise<Answer | null> {
   for (const model of usedModel ? [usedModel] : MODELS) {
-    try {
-      const res = await ai.models.generateContent({ model, contents: prompt(messages), config: { responseMimeType: "application/json" } });
-      usedModel = model;
-      return JSON.parse(res.text ?? "null") as Answer;
-    } catch (e) {
-      if (!/404|NOT_FOUND|not found/i.test(String(e))) return null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        await sleep(1_500);
+        const res = await ai.models.generateContent({ model, contents: prompt(messages), config: { responseMimeType: "application/json" } });
+        usedModel = model;
+        return JSON.parse(res.text ?? "null") as Answer;
+      } catch (e) {
+        const msg = String(e);
+        if (/404|NOT_FOUND|not found/i.test(msg)) break; // 다음 모델
+        failures.push(msg.slice(0, 120));
+        await sleep(5_000 * (attempt + 1)); // 429·일시 오류 → 대기 후 재시도
+      }
     }
   }
   return null;
@@ -54,7 +63,7 @@ describe("대조군: 범용 AI 직접 질문", () => {
         answers.push(a ? `${a.date} ${a.start}~${a.end} ${a.available?.length ?? "?"}명` : "응답 실패");
       }
       rows.push({ id: c.id, answers, correct });
-    }, 180_000);
+    }, 600_000);
   }
 
   it("요약 → docs/EVAL_RESULTS.md 대조군 섹션", () => {
@@ -67,11 +76,13 @@ describe("대조군: 범용 AI 직접 질문", () => {
       "",
       `- 측정 시각: ${new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })} · 모델: ${usedModel} (서비스와 같은 계열) · 케이스당 ${RUNS}회`,
       "- 방법: 같은 12건을 Gemini에 직접 붙여넣고 기준일·'다음 주' 정보까지 동일하게 준 뒤 \"가장 많은 사람이 참석할 수 있는 60분 회의 시간\"을 JSON으로 받음. 코드 계산·근거 줄 검증 없음. 채점 기준은 서비스와 동일(날짜·시작·인원)",
-      `- **정답률 ${correct}/${total}** (서비스 12/12) · 3회 모두 정답인 케이스 ${allRight}/${rows.length} · **같은 입력에 답이 달라진 케이스 ${unstable}/${rows.length}**`,
+      `- **정답률 ${correct}/${total}** (서비스: 같은 케이스 배포 API 결과는 위 표) · 3회 모두 정답인 케이스 ${allRight}/${rows.length} · **같은 입력에 답이 달라진 케이스 ${unstable}/${rows.length}**`,
       "",
       "| 케이스 | 정답 횟수 | 1회 | 2회 | 3회 |",
       "| --- | --- | --- | --- | --- |",
       ...rows.map((r) => `| ${r.id} | ${r.correct}/${RUNS} | ${r.answers.join(" | ")} |`),
+      "",
+      `- API 오류 후 재시도 횟수: ${failures.length} · 최종 응답 실패: ${rows.reduce((a, r) => a + r.answers.filter((x) => x === "응답 실패").length, 0)}회 (응답 실패는 오답으로 계산)`,
       "",
     ].join("\n");
     const OUT = "docs/EVAL_RESULTS.md";
