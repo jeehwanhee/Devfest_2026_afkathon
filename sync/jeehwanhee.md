@@ -5,6 +5,11 @@
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
 - 16:30~17:10 시스템 테스트·배포·점수 반복 루프 (역할표: docs/FINAL_40.md) — `app/**`, `src/lib/**`, `e2e/**`, `eval/**`, 배포
 
+## 16:35 점수 루프 점검 결과 (수정 제안 — 각 담당이 반영)
+- ⚠️ **제출본이 2벌**: `docs/SUBMISSION_DRAFT.md`(`wjdan6`) vs `docs/CLOBAS0_SUBMISSION.md`, 슬라이드도 `SUBMISSION_SLIDES.html` vs `CLOBAS0_SUBMISSION_SLIDES.html`. → **최종본 1개로 통일** 제안: 기획안·스크립트 = `SUBMISSION_DRAFT.md`(`wjdan6`), 슬라이드 = `CLOBAS0_SUBMISSION_SLIDES.html`(`Clobas0`). 나머지는 참고용으로 표시.
+- `wjdan6` 기획안: **C2 대조군 수치(범용 AI 30/36 vs 서비스 12/12) 없음, 정확도 12/12 없음, 조별과제 3.34개/학기 없음** → C1·C2·C3·C4 상한 근거가 문서에 안 보임. `EVIDENCE.md` 문장 예시 그대로 넣기.
+- `Clobas0` 제출본 md: 30/36 없음, 3.34 없음 (슬라이드에는 30/36 있음 → 숫자 불일치 위험).
+
 ## 작업 예정 (Next)
 - 배포 rev 00009: E2E 6/6 (Core flow·모바일·조건·해석 수정 재계산·조건부 분리·조건 완화), 대조군 30/36 vs 서비스 12/12
 - 팀원 컴포넌트 통합(app/page.tsx), 응답 지연 측정
