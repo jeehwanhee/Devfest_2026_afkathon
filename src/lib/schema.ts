@@ -120,7 +120,8 @@ export type ComputeSchedule = (
 
 /** src/features/input/InputPanel.tsx — default export (Clobas0) */
 export interface InputPanelProps {
-  onSubmit: (messages: string) => void;
+  /** members: 단톡방 전체 인원(선택) — 답장 없는 사람 감지용 */
+  onSubmit: (messages: string, members?: string[]) => void;
   loading: boolean;
   errorMessage?: string;
 }

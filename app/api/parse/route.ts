@@ -8,7 +8,7 @@ import { ParseRequestSchema, addNoReplyMembers, verifyPeople } from "@/lib/parse
 import { isLlmConfigured, parseWithGemini } from "@/lib/gemini";
 import { todayInSeoul } from "@/lib/dates";
 import { checkRateLimit, clientKey } from "@/lib/rateLimit";
-import { TEAM_PROJECT_PRESET, buildTeamProjectFallback } from "@/data/presets";
+import { findPreset } from "@/data/samples/presets";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,10 +17,6 @@ const DEFAULT_RANGE_DAYS = 7;
 
 function splitLines(messages: string): string[] {
   return messages.replace(/\r\n/g, "\n").split("\n").map((l) => l.trimEnd()).filter((l) => l.trim().length > 0);
-}
-
-function isPresetInput(messages: string): boolean {
-  return splitLines(messages).join("\n") === splitLines(TEAM_PROJECT_PRESET.messages).join("\n");
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -49,7 +45,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   const baseDate = input.data.baseDate ?? todayInSeoul();
   const rangeDays = input.data.rangeDays ?? DEFAULT_RANGE_DAYS;
   const lines = splitLines(input.data.messages);
-  const preset = isPresetInput(input.data.messages);
+  const preset = findPreset(input.data.messages);
+  const members = input.data.members ?? preset?.members;
 
   const fallback = (reason: string): NextResponse => {
     if (!preset) {
@@ -58,7 +55,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         { status: 503 },
       );
     }
-    const fb = buildTeamProjectFallback(baseDate, rangeDays);
+    const fb = preset.buildFallback(baseDate, rangeDays);
     return NextResponse.json({ ...fb, warnings: [`예시 결과를 표시합니다: ${reason}`] } satisfies ParseResponse);
   };
 
@@ -69,7 +66,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const { people, warnings } = verifyPeople(raw, lines.length);
     if (people.length === 0) return fallback("답장에서 사람을 찾지 못함");
     const response: ParseResponse = {
-      people: addNoReplyMembers(people, input.data.members),
+      people: addNoReplyMembers(people, members),
       baseDate,
       rangeDays,
       source: "llm",

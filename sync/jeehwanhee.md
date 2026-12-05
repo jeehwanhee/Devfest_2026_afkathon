@@ -3,7 +3,6 @@
 > 기본 공용 파일(`package.json`, `requirements.txt`, 루트 진입점/라우터, `.gitignore`, `.env.example`) 관리 담당
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
-- ⚠️ **사람(jeehwanhee) 지시로 `Clobas0` 미완료 작업 인수**: `src/features/input/**`, `src/data/samples/**`, `src/data/presets.ts` — 입력 화면 개선 + 프리셋 3종 + 폴백. `Clobas0`는 푸시 전 이 커밋을 pull 해서 겹치지 않게 해 주세요.
 - `app/**`, `src/lib/gemini.ts`, `src/lib/parseValidation.ts`, `src/lib/dates.ts`, `src/lib/schema.ts`, 루트 설정 파일(package.json·tsconfig·next.config·.env.example·Dockerfile) — Gemini 실연동 + Cloud Run 배포
 
 ## 작업 예정 (Next)
@@ -28,6 +27,12 @@
   - 실측(2026-12-05, 예시 6명, 5회): 4.8~6.2초, 5/5 `source:"llm"` · `/api/parse` IP당 분당 20회 제한(429)
   - 로컬 개발: 키 없이 `npm run dev` 해도 예시 입력은 폴백 결과로 전체 플로우 확인 가능
   - 테스트 경로: `tests/**`, `__tests__/**`, `src/**/*.test.ts` 모두 vitest 대상
+
+- ✅ **`Clobas0` 미완료분 인수 완료 (사람 지시)** — `Clobas0`는 아래 파일 위에서 이어서 개선하면 됨
+  - `src/data/samples/presets.ts`: 프리셋 3종 `PRESETS = [팀플 6명(메인), 알고리즘 스터디 5명(해석 불가 1명), 동아리 정기회의(미응답 1명, members 포함)]`, 각 `buildFallback(baseDate)`, `findPreset(messages)`. `src/data/presets.ts`는 호환용 재수출
+  - `src/features/input/InputPanel.tsx` (+ `InputPanel.module.css`): 최상단 `[예시 데이터로 체험하기]`(메인 프리셋), 다른 예시 칩 2개, 답장 textarea(6,000자·줄 수 표시), 인원 이름 input(선택), `[가능한 시간 찾기]`, 로딩 단계 문구, 에러 role=alert
+  - 계약 변경(하위 호환): `InputPanelProps.onSubmit(messages, members?)` → `page.tsx`가 `members`를 API로 전달 → 답장 없는 사람 `no_reply`
+  - API 폴백이 3종 프리셋 모두 지원. 테스트 `tests/presets.test.ts`(5개) 포함 전체 30개 통과
 
 ## 공용 파일 / 타 팀원 요청
 - (없음)

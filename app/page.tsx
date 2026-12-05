@@ -21,14 +21,14 @@ export default function Home() {
     if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [result]);
 
-  async function handleSubmit(messages: string) {
+  async function handleSubmit(messages: string, members?: string[]) {
     setLoading(true);
     setErrorMessage(undefined);
     try {
       const res = await fetch("/api/parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages }),
+        body: JSON.stringify(members?.length ? { messages, members } : { messages }),
       });
       const data: unknown = await res.json();
       if (!res.ok) {

@@ -1,0 +1,9 @@
+.panel { display: flex; flex-direction: column; gap: 8px; }
+.tryButton { width: 100%; font-size: 1.05rem; padding: 14px 16px; }
+.otherPresets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { min-height: 36px; padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; }
+.chip[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.label { display: block; font-weight: 600; margin: 4px 0 6px; }
+.counter { text-align: right; margin: 4px 0 10px; }
+.submit { width: 100%; margin-top: 12px; }
+.progress { color: var(--primary); margin: 8px 0 0; }
