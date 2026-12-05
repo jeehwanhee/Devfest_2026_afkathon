@@ -1,10 +1,11 @@
 # Gkadudcks — 작업 현황
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
-- (없음)
+- `src/features/result/**`
+- `src/components/ui/**`
 
 ## 작업 예정 (Next)
-- (대기 중)
+- `ResultView.tsx` (Top 3 카드, 사람별 `[Lxxx]` 근거 표시, 미확정/충돌 분리, 인라인 수정 `onEditPerson`, 공지·리마인드 복사 + 모바일 반응형) 구현 및 빌드/타입 검증
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
 - [docs/TOPIC_CANDIDATES.md](../docs/TOPIC_CANDIDATES.md):
