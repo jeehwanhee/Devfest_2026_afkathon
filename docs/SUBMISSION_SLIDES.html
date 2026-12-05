@@ -75,6 +75,12 @@
         <dd>조건부·미응답·상충 답장을 구분하고, 화면에서 해석을 수정하면 추천 시간을 다시 계산합니다.</dd>
       </dl>
     </section>
+    <section aria-labelledby="accuracy">
+      <h2 id="accuracy">첫 추천 검증 10건 중 10건 일치</h2>
+      <p>정답을 정해 둔 단톡 답장 10건을 배포 API에 입력했습니다. 1순위의 날짜·시작 시각·확정 가능 인원을 복합 기준으로 채점했습니다.</p>
+      <p>10건 모두 실제 Gemini 응답을 사용했고, API 평균 응답은 2.7초였습니다.</p>
+      <p class="pending">12월 5일 고정 사례 평가 · Cloud Run rev 00007</p>
+    </section>
     <section aria-labelledby="evidence">
       <h2 id="evidence">일정 집계 시간 비교</h2>
       <p>여섯 명의 답장에서 전원이 참석할 수 있는 60분 회의 시간을 찾습니다. 수작업과 ChatGPT를 각각 서비스 사용 결과와 대조해 시간·정답 여부·놓친 인원수를 기록합니다.</p>

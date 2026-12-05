@@ -12,6 +12,7 @@
 - `Candidate.unknownNames`에는 날짜·시간 근거 부족, 미응답·해석 불가, 가능과 불가가 겹치는 시간을 포함한다. `ScheduleResult.unresolved.conflicts`는 `name`, `lines`, `reason`을 제공한다. `lines`는 상충 시간에 기여한 파싱 항목의 근거 줄이며, `reason`에는 첫 상충 날짜와 실제 겹치는 시간이 들어간다. 사용자가 `ParsedPerson.slots`를 수정한 뒤 동일 함수로 재계산한다.
 - `tests/analyzer.test.ts`에 경계 사례 9개 추가. 기존 스모크 테스트를 포함한 12개 테스트, 프로덕션 빌드, 타입체크를 통과했다. 예시 답장 6명 입력부터 결과와 복사 표시까지 로컬 Edge에서 확인했다.
 - `docs/USER_TEST.md`에 정답이 있는 6인 과제 2종과 집계표 작성. `docs/SUBMISSION_DRAFT.md`, `docs/SUBMISSION_SLIDES.html`에 Cloud Run URL과 회의 길이·최소 인원 설정 설명 반영. 제출용 3단계는 기본 조건 사용. 현장 실측값과 최종 배포 확인 대기 중.
+- 배포 URL에서 Edge E2E 3개 통과. 별도 375px 테스트에서 고정 응답으로 최소 인원·길이 변경과 인라인 수정 후 재계산을 확인했고, 파싱 API는 첫 분석에서 1회만 호출됐다. `docs/EVAL_RESULTS.md`의 고정 사례 10/10 및 API 평균 2.7초를 제출 자료에 반영했다.
 
 ## 공용 파일 / 타 팀원 요청
 - (없음)
