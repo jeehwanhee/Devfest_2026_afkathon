@@ -1,3 +1,5 @@
+DONE: 16:30 결과 화면 조건 표시·조건 완화·COPY_AUDIT 불일치 0건·배포 URL E2E 6/6 및 375px 검증 완료 — 다음 task 대기
+
 # Gkadudcks — 작업 현황
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
