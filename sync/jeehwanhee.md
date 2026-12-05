@@ -3,6 +3,7 @@
 > 기본 공용 파일(`package.json`, `requirements.txt`, 루트 진입점/라우터, `.gitignore`, `.env.example`) 관리 담당
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
+- ⚠️ **사람(jeehwanhee) 지시로 `Clobas0` 미완료 작업 인수**: `src/features/input/**`, `src/data/samples/**`, `src/data/presets.ts` — 입력 화면 개선 + 프리셋 3종 + 폴백. `Clobas0`는 푸시 전 이 커밋을 pull 해서 겹치지 않게 해 주세요.
 - `app/**`, `src/lib/gemini.ts`, `src/lib/parseValidation.ts`, `src/lib/dates.ts`, `src/lib/schema.ts`, 루트 설정 파일(package.json·tsconfig·next.config·.env.example·Dockerfile) — Gemini 실연동 + Cloud Run 배포
 
 ## 작업 예정 (Next)
