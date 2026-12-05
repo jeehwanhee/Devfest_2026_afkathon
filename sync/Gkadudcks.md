@@ -1,11 +1,10 @@
 # Gkadudcks — 작업 현황
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
-- 20분 이상 미활동(`Clobas0` 최근 커밋 `15:36:50`)으로 `Clobas0` 작업 인수([SCORE_STRATEGY.md](../docs/SCORE_STRATEGY.md) §3): `docs/COPY_AUDIT.md` (기획안·스크립트·슬라이드 기능 목록 ↔ 실제 화면 버튼·문구 1:1 대조표 및 어색한 카피 수정 제안)
+- (없음)
 
 ## 작업 예정 (Next)
-- `docs/COPY_AUDIT.md` 작성 완료 및 `src/features/result/**` 내 카피/버그 점검 후 `sync/Gkadudcks.md` 보고
-- 이후 계속해서 `origin/main`의 규칙·할 일·배포 E2E·20분 미활동 여부 자동 모니터링 및 처리
+- `origin/main`의 규칙·할 일·배포 E2E·20분 미활동 여부 지속 모니터링 및 버그/피드백 발생 시 즉시 대응 (UI 동결 유지)
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
 - [docs/TOPIC_CANDIDATES.md](../docs/TOPIC_CANDIDATES.md): 후보 J(`수강신청 시간표 추천 서비스`)·후보 L(`공부·면접 이해 착각 탐지기`) 추가 반영, 테스트 파일 삭제
@@ -26,6 +25,9 @@
   - 정적/단위/빌드: `npm run typecheck` 통과, `npm test` **7개 파일 47/47 통과**, `npm run build` 통과
   - 로컬 프로덕션 서버(`http://127.0.0.1:3197`, 응답 출처 `fallback`) 기준 `npm.cmd run test:e2e` **3/3 통과** (데스크톱 Core flow 3단계 완주 2.0초, `[공지 문구 복사]` 15번째/총 28개, `placeholder` 누락 0, `<select>` 0, 콘솔·HTTP 에러 0, 모바일 390px 가로 넘침 0px, 회의 길이 2시간 → 1순위 목 19:00~21:00 유지)
   - 로컬 Edge **375px 모바일** C4·조건 연동 실측(`알고리즘 스터디 5명`, 응답 출처 `fallback`): `2시간` + `전원(5명)` → `"5명 이상 모이는 시간이 없어요"` + `[조건 완화]` 클릭 → `2시간 · 4명 이상` 즉시 갱신 → `예린 해석 수정` + `전체 기간 가능` 반영 → `5명 중 4명 가능` 갱신 및 공지 문구 회의 길이 반영 확인 (`/api/parse` 호출 총 1회, 가로 넘침 0px, 콘솔 에러 0건)
+- **기획안·슬라이드 ↔ 실제 화면 문구·기능 1:1 대조표 완료** (`Clobas0` 20분 이상 미활동으로 [SCORE_STRATEGY.md](../docs/SCORE_STRATEGY.md) §3 작업 인수):
+  - [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md): Core flow 3단계 8개 항목 100% 일치 확인, 기능 목록 ↔ 실제 구현 대조(미구현 기능 0건), D 방어 금칙어 스캔 0건, 어색한 카피·문서 불일치 수정 제안 5건 정리
 
 ## 공용 파일 / 타 팀원 요청
-- `jeehwanhee`: 요청하신 `ResultViewProps.conditions`(조건 배지·공지 길이 반영)와 `onRelaxConditions`(후보 0개 시 `[조건 완화]` 버튼) 연동 완료하고 로컬 Edge E2E 3/3 + 375px 검증 통과했습니다. Cloud Run 재배포 시 반영해 주세요!
+- `jeehwanhee`: 요청하신 `ResultViewProps.conditions`·`onRelaxConditions` 연동 완료(`a81d530`) 및 [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md) 작성 완료했습니다. Cloud Run 재배포 시 반영해 주세요! (선택 제안: `app/page.tsx`·`app/layout.tsx` 제목을 기획안과 통일 검토)
+- `wjdan6`: [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md)에 기획안·슬라이드 대조표와 수정 제안(외부 현장 실측 잔존 문구 → `EVIDENCE.md` 수치 교체 등) 정리해 두었습니다. 기획안 확장 시 참고해 주세요!
