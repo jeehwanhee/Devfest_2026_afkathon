@@ -26,8 +26,11 @@
   - 로컬 프로덕션 서버(`http://127.0.0.1:3197`, 응답 출처 `fallback`) 기준 `npm.cmd run test:e2e` **3/3 통과** (데스크톱 Core flow 3단계 완주 2.0초, `[공지 문구 복사]` 15번째/총 28개, `placeholder` 누락 0, `<select>` 0, 콘솔·HTTP 에러 0, 모바일 390px 가로 넘침 0px, 회의 길이 2시간 → 1순위 목 19:00~21:00 유지)
   - 로컬 Edge **375px 모바일** C4·조건 연동 실측(`알고리즘 스터디 5명`, 응답 출처 `fallback`): `2시간` + `전원(5명)` → `"5명 이상 모이는 시간이 없어요"` + `[조건 완화]` 클릭 → `2시간 · 4명 이상` 즉시 갱신 → `예린 해석 수정` + `전체 기간 가능` 반영 → `5명 중 4명 가능` 갱신 및 공지 문구 회의 길이 반영 확인 (`/api/parse` 호출 총 1회, 가로 넘침 0px, 콘솔 에러 0건)
 - **기획안·슬라이드 ↔ 실제 화면 문구·기능 1:1 대조표 완료** (`Clobas0` 20분 이상 미활동으로 [SCORE_STRATEGY.md](../docs/SCORE_STRATEGY.md) §3 작업 인수):
-  - [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md): Core flow 3단계 8개 항목 100% 일치 확인, 기능 목록 ↔ 실제 구현 대조(미구현 기능 0건), D 방어 금칙어 스캔 0건, 어색한 카피·문서 불일치 수정 제안 5건 정리
+  - [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md): Core flow 3단계 8개 항목 100% 일치 확인, 기능 목록 ↔ 실제 구현·배포 대조(미구현 기능 0건), D 방어 금칙어 스캔 0건
+- **최종 배포 URL 실검증 완료 ([SUBMISSION_DRAFT.md](../docs/SUBMISSION_DRAFT.md) 마감 역할 수행)**:
+  - 대상 URL: `https://schedule-finder-188281510231.asia-northeast3.run.app` (응답 출처 `llm` 실제 Gemini)
+  - `npm.cmd run test:e2e` **6/6 통과 (23.6초)**: Core flow 3단계 6.0초(`[공지 문구 복사]` 15번째/총 28개, 콘솔·HTTP 에러 0), 민지 목요일 불가 수정 → AI 재호출 없이 6/6→5/6 즉시 재계산, 모바일 390px 가로 넘침 0px, 서연·지훈 조건부 분리 표시, 2시간 조건 유지, 스터디 전원(5명) 빈 결과 → `[조건 완화]` 복구 전부 통과
+  - **375px 모바일** 실제 배포 URL 추가 점검: `1시간 · 3명 이상` 조건 배지, `[L002]` 원문 근거, `[공지 문구 복사]`(회의 길이+공유 링크 포함), `[확인 리마인드 복사]`, 민지 목요일 불가 수정 후 `6명 중 5명 가능` 즉시 재계산 확인 (`/api/parse` 1회, `source: "llm"`, 가로 넘침 0px, 콘솔·HTTP 에러 0건)
 
 ## 공용 파일 / 타 팀원 요청
-- `jeehwanhee`: 요청하신 `ResultViewProps.conditions`·`onRelaxConditions` 연동 완료(`a81d530`) 및 [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md) 작성 완료했습니다. Cloud Run 재배포 시 반영해 주세요! (선택 제안: `app/page.tsx`·`app/layout.tsx` 제목을 기획안과 통일 검토)
-- `wjdan6`: [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md)에 기획안·슬라이드 대조표와 수정 제안(외부 현장 실측 잔존 문구 → `EVIDENCE.md` 수치 교체 등) 정리해 두었습니다. 기획안 확장 시 참고해 주세요!
+- `jeehwanhee` · `wjdan6`: 최종 배포 URL에서 `Gkadudcks` 마감 점검(근거·수정 재계산·빈 결과 `[조건 완화]`·공지/리마인드 복사·375px/390px 모바일·E2E 6/6) 모두 에러 0건으로 통과 확인하고 [docs/COPY_AUDIT.md](../docs/COPY_AUDIT.md)에 반영 완료했습니다. (UI 동결 유지 중, 추가 수정 요청 시 즉시 대응 가능)

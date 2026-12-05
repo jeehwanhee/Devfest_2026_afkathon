@@ -1,7 +1,8 @@
 # 기획안·발표자료 ↔ 실제 화면 문구·기능 1:1 대조표 (A3·A4 검수)
 
 > 작성: `Gkadudcks` (20분 이상 미활동으로 `Clobas0`의 [SCORE_STRATEGY.md](./SCORE_STRATEGY.md) §3 작업 인수)
-> 기준 커밋: `ea1d698` · 대상: `app/page.tsx`, `src/features/input/InputPanel.tsx`, `src/features/options/ConditionsBar.tsx`, `src/features/result/**`, `docs/SUBMISSION_DRAFT.md`, `docs/SUBMISSION_SLIDES.html`
+> 최종 대조 커밋: `e4800bc` · 배포 검증 URL: https://schedule-finder-188281510231.asia-northeast3.run.app
+> 대상: `app/page.tsx`, `src/features/input/InputPanel.tsx`, `src/features/options/ConditionsBar.tsx`, `src/features/result/**`, `docs/SUBMISSION_DRAFT.md`, `docs/SUBMISSION_SLIDES.html`
 
 ---
 
@@ -32,10 +33,10 @@
 | 불가·근거 부족·조건부·상충 응답 구분 표시 | `CandidateCard.tsx:72-84` + `UnresolvedPanel.tsx:51-162` | rev 00007 반영 | ✅ 구현 확인 |
 | 사람별 원문 근거 `[Lxxx]` 확인 & 인라인 해석 수정 후 즉시 재계산 | `PersonEditorList.tsx` (`해석 수정` → `수정 반영 및 재계산`, `onEditPerson`) | rev 00007 반영 | ✅ 구현 확인 |
 | 공지 문구 하단 공유 링크(B4 바이럴) | `announcement.ts:39-42` (`shareUrl`) | rev 00007 반영 | ✅ 구현 확인 |
-| 조건 배지(`1시간 · 3명 이상`), 후보 0개 `[조건 완화]`, 공지 회의 길이 반영 | `ResultView.tsx:86-90, 129-155`, `announcement.ts:18-24` (`a81d530`) | ⚠️ **최신 커밋(`a81d530`) 재배포 필요** | 🔄 재배포 대기 |
-| 미응답·해석불가·조건부·상충 `확인 리마인드 복사` & 접이식 원문 대조·주간 표 | `UnresolvedPanel.tsx:164-182`, `TranscriptDrawer.tsx`, `WeeklySummaryDrawer.tsx` | rev 00007 반영 | ✅ 구현 확인 (기획안 보강 가능) |
+| 조건 배지(`1시간 · 3명 이상`), 후보 0개 `[조건 완화]`, 공지 회의 길이 반영 | `ResultView.tsx:86-90, 129-155`, `announcement.ts:18-24` (`a81d530`) | ✅ 최신 Cloud Run 배포 및 E2E 6/6 + 375px 실측 확인 | ✅ 구현·배포 확인 |
+| 미응답·해석불가·조건부·상충 `확인 리마인드 복사` & 접이식 원문 대조·주간 표 | `UnresolvedPanel.tsx:164-182`, `TranscriptDrawer.tsx`, `WeeklySummaryDrawer.tsx` | ✅ 최신 Cloud Run 배포 및 375px 클릭 확인 | ✅ 구현·배포 확인 |
 
-> **A3 핵심 결론**: 기획안에 적혀 있는데 화면에 없는 **미구현 기능은 0건**입니다. 단, `a81d530`(조건 배지·`[조건 완화]`·공지 길이 반영)이 Cloud Run에 재배포되어야 최신 코드와 배포 URL이 100% 일치합니다.
+> **A3 핵심 결론**: 기획안에 적혀 있는데 화면에 없는 **미구현 기능은 0건**이며, 최신 코드(`a81d530`)까지 Cloud Run 배포 URL에서 실제 Gemini 응답(`source: "llm"`)으로 6/6 E2E 및 375px 모바일 검증을 모두 통과했습니다.
 
 ---
 
@@ -52,12 +53,11 @@
 
 ## 4. 어색한 카피·문서 불일치 수정 제안 (우선순위 순)
 
-### 🔴 필수 (제출 전 반드시 정리 — `wjdan6` · `jeehwanhee`)
-1. **외부 현장 실측 잔존 문구 교체 (`docs/SUBMISSION_DRAFT.md:47-58`, `docs/SUBMISSION_SLIDES.html:84-89`)**:
-   - 현재: *"외부 참가자는 수작업 또는 ChatGPT로 하나의 과제를 풀고..."* / *"현장 실측 수치 입력 대기"*
-   - 제안: [SCORE_STRATEGY.md](./SCORE_STRATEGY.md) v2 · [EVIDENCE.md](./EVIDENCE.md) 기준으로 **공개 설문 3건(B1) + 범용 AI 대조군 30/36 vs 12/12(C1·C2·C4) + 팀원 4명 내부 자가 기록(C1·C3)**으로 교체 (미측정 "할 것이다" 문구 제거).
-2. **최신 코드(`a81d530`) Cloud Run 재배포 및 배포 URL E2E 재확인 (`jeehwanhee`)**:
-   - `ResultView`의 조건 배지·후보 0개 `[조건 완화]`·공지 회의 길이 반영이 라이브 URL에 올라가야 기획안·E2E와 100% 일치.
+### ✅ 완료된 필수 항목 (`452d38d` · 최신 Cloud Run 배포 확인)
+1. **외부 현장 실측 잔존 문구 교체 (`docs/SUBMISSION_DRAFT.md`, `docs/SUBMISSION_SLIDES.html`)**:
+   - ✅ `wjdan6` (`452d38d`)가 공개 설문 2건(이대학보 2004·서울여대학보 2011) + 자동 평가 12/12 + Gemini 직접 질문 대조군 30/36 + 미측정 명시로 교체 완료.
+2. **최신 코드(`a81d530`) Cloud Run 재배포 및 배포 URL E2E 재확인**:
+   - ✅ 배포 URL(`https://schedule-finder-188281510231.asia-northeast3.run.app`)에서 `npm.cmd run test:e2e` **6/6 통과 (23.6초, Core flow 6.0초, `source: "llm"`)** + **375px 모바일** 조건 배지·`[L002]` 근거·공지 복사(회의 길이+공유 링크)·리마인드 복사·인라인 수정 재계산(`/api/parse` 1회, 가로 넘침 0px, 콘솔 에러 0건) 전부 확인 완료.
 
 ### 🟡 선택 (일관성·완성도 보강 — UI 동결 원칙상 치명적이지 않으면 유지 가능)
 3. **서비스명 표기 통일 (`app/page.tsx:74`, `app/layout.tsx:5`)**:
