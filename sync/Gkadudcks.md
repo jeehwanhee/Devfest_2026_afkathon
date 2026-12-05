@@ -1,9 +1,10 @@
 # Gkadudcks — 작업 현황
 
 ## 현재 작업 중 (LOCK — 다른 AI 수정 금지)
-- (없음)
+- `src/features/result/**` — `ResultViewProps.conditions` 표시, 후보 0개 시 `[조건 완화]` (`onRelaxConditions`), 공지 문구 회의 길이 반영
 
 ## 작업 예정 (Next)
+- `conditions`·`onRelaxConditions` 연동 및 테스트 통과 후 푸시
 - 현장 실측(15:40~16:00) 피드백 반영 및 배포 화면 모바일·로봇 최종 폴리싱
 
 ## 완료됨 & 연동 정보 (Exports / API / Files)
